@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sunny Valley · Admin</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Lobster&display=swap" rel="stylesheet">
+<style>
+  /* Sunny Valley look: cream paper, warm wood, leafy green, sunny gold */
+  :root{
+    --bg:#f3ead6; --card:#fffaf0; --ink:#4d2c00; --mute:#8a6c44; --line:#ead9b5;
+    --wood:#7a4a1e; --wood2:#5c3410; --wood3:#9a6430; --sun:#ffc93c; --sun-dk:#e29a17;
+    --green:#5aa53a; --green-dk:#3f7d27; --green2:#e3f2d3; --red:#c8432b; --red-dk:#9e2f1c; --red2:#fbe0d8;
+    --amber:#b9770e; --amber2:#fff0c8; --blue:#2f78b0; --blue2:#ddeefa;
+    --r:18px; --disp:"Baloo 2",Nunito,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:600 14px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
+    background:radial-gradient(circle at 12% 8%,#fff6dd 0,transparent 40%),radial-gradient(circle at 90% 85%,#e9f3d6 0,transparent 45%),var(--bg)}
+  a{color:var(--blue);font-weight:700}
+  button{font:inherit;font-weight:800;cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:7px 14px;
+    box-shadow:0 3px 0 var(--line);transition:transform .08s,box-shadow .08s}
+  button:hover{transform:translateY(-1px)} button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+  button:disabled{opacity:.5;cursor:default;transform:none}
+  button.pri{background:linear-gradient(#72c04d,var(--green));border-color:var(--green-dk);color:#fff;box-shadow:0 3px 0 var(--green-dk);text-shadow:0 1px 0 #2f6a1c}
+  button.bad{background:linear-gradient(#e2614a,var(--red));border-color:var(--red-dk);color:#fff;box-shadow:0 3px 0 var(--red-dk)}
+  button.sm{padding:3px 10px;font-size:12.5px;border-radius:10px;box-shadow:0 2px 0 var(--line)}
+  button.pri.sm{box-shadow:0 2px 0 var(--green-dk)} button.bad.sm{box-shadow:0 2px 0 var(--red-dk)}
+  input,select,textarea{font:inherit;border:2px solid var(--line);border-radius:12px;padding:8px 11px;background:#fffdf7;color:var(--ink);width:100%;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--sun-dk);box-shadow:0 0 0 3px #ffc93c55}
+  textarea{min-height:70px}
+  label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px;font-weight:800}
+  h1{font:800 26px/1.1 var(--disp);margin:0;color:var(--wood2)}
+  h2{font:800 19px/1.2 var(--disp);margin:0 0 12px;color:var(--wood)}
+  h3{font:800 13px var(--disp);margin:18px 0 8px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+  .wrap{display:flex;min-height:100vh}
+  nav{width:228px;flex:none;position:sticky;top:0;height:100vh;overflow:auto;padding:16px 12px;color:#fde9c4;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 2px,transparent 2px 26px),linear-gradient(90deg,var(--wood2),var(--wood) 40%,var(--wood3));
+    border-right:5px solid #4a2a0c;box-shadow:inset -6px 0 12px rgba(0,0,0,.18)}
+  nav .brand{text-align:center;padding:6px 6px 14px;margin-bottom:8px;border-bottom:2px dashed rgba(255,226,170,.35)}
+  nav .brand b{display:block;font:400 30px/1 Lobster,cursive;color:var(--sun);text-shadow:0 3px 0 #6b3a0a,0 0 16px rgba(255,200,60,.35)}
+  nav .brand small{display:inline-block;margin-top:6px;font-size:11.5px;color:#f6dca6;background:rgba(0,0,0,.18);padding:2px 10px;border-radius:20px}
+  nav a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;color:#fbe7c3;text-decoration:none;margin:2px 0;font-weight:700}
+  nav a .ni{width:26px;height:26px;display:grid;place-items:center;border-radius:9px;background:rgba(0,0,0,.18);font-size:15px;flex:none}
+  nav a .nt{flex:1}
+  nav a:hover{background:rgba(255,255,255,.1);color:#fff}
+  nav a.on{background:linear-gradient(#fff6dc,#ffe7a8);color:var(--wood2);box-shadow:0 3px 0 #4a2a0c}
+  nav a.on .ni{background:var(--sun)}
+  nav .badge{background:var(--red);color:#fff;border-radius:10px;padding:0 7px;font-size:11.5px;font-weight:800;box-shadow:0 2px 0 var(--red-dk)}
+  nav .out{margin-top:18px;width:100%;background:rgba(0,0,0,.2);color:#fde9c4;border-color:rgba(255,226,170,.35);box-shadow:none}
+  main{flex:1;padding:24px 28px;min-width:0}
+  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:14px;margin-bottom:18px}
+  .card{position:relative;overflow:hidden;background:linear-gradient(#fffdf6,var(--card));border:2px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:0 4px 0 var(--line)}
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(var(--sun),var(--sun-dk))}
+  .cards .card:nth-child(4n+2)::before{background:linear-gradient(#8fd06a,var(--green))}
+  .cards .card:nth-child(4n+3)::before{background:linear-gradient(#7fc0ee,var(--blue))}
+  .cards .card:nth-child(4n+4)::before{background:linear-gradient(#f2937f,var(--red))}
+  .card .k{font-size:12.5px;color:var(--mute);font-weight:800}
+  .card .v{font:800 28px/1.15 var(--disp);margin-top:2px;color:var(--wood2)}
+  .card .s{font-size:12.5px;color:var(--mute)}
+  .panel{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px;overflow:auto;box-shadow:0 4px 0 var(--line)}
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+  th{text-align:left;color:var(--wood);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.04em;background:#fbf0d8;padding:9px 10px;white-space:nowrap}
+  th:first-child{border-radius:10px 0 0 10px} th:last-child{border-radius:0 10px 10px 0}
+  td{border-bottom:1.5px dashed #efe1c2;padding:9px 10px;vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  tr.click{cursor:pointer} tr.click:hover td{background:#fff4d6}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;word-break:break-all;font-weight:500}
+  .pill{display:inline-block;border-radius:20px;padding:1px 9px;font-size:11.5px;font-weight:800;border:1.5px solid transparent}
+  .pill.g{background:var(--green2);color:var(--green-dk);border-color:#c3e3a8} .pill.r{background:var(--red2);color:var(--red-dk);border-color:#f3bcae}
+  .pill.a{background:var(--amber2);color:var(--amber);border-color:#f2d68a} .pill.b{background:var(--blue2);color:var(--blue);border-color:#b8d8f0}
+  .tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;background:#ecdcb8;padding:5px;border-radius:14px;width:max-content;max-width:100%}
+  .tabs button{border:0;box-shadow:none;background:transparent;color:var(--wood);padding:6px 14px}
+  .tabs button.on{background:#fffaf0;color:var(--wood2);box-shadow:0 2px 0 #cdb789}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .row > *{flex:1;min-width:150px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 16px}
+  .muted{color:var(--mute)}
+  .empty{color:var(--mute);padding:22px 4px;text-align:center}
+  .empty::before{content:"🌾";display:block;font-size:28px;margin-bottom:4px}
+  .err{color:var(--red);margin-top:8px;min-height:18px}
+  #login{max-width:380px;margin:10vh auto;background:var(--card);border:4px solid var(--wood);border-radius:24px;padding:0 26px 26px;overflow:hidden;box-shadow:0 10px 0 #4a2a0c,0 20px 40px rgba(74,42,12,.25)}
+  #login h1{margin:0 -26px 14px;padding:20px 0 14px;text-align:center;font:400 38px/1 Lobster,cursive;color:var(--sun);text-shadow:0 3px 0 #6b3a0a;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 2px,transparent 2px 22px),linear-gradient(var(--wood3),var(--wood))}
+  #login > .muted{text-align:center;margin:-8px 0 8px}
+  #shade{position:fixed;inset:0;background:rgba(60,35,10,.45);backdrop-filter:blur(2px);display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;z-index:20;overflow:auto}
+  #shade.on{display:flex}
+  .modal{background:var(--card);border:4px solid var(--wood);border-radius:22px;padding:22px;width:min(560px,100%);box-shadow:0 8px 0 #4a2a0c}
+  .modal.wide{width:min(1000px,100%)}
+  .modal .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:linear-gradient(var(--wood3),var(--wood));color:#fff6dc;padding:10px 18px;border-radius:14px;border:2px solid #4a2a0c;opacity:0;transition:opacity .3s;pointer-events:none;z-index:30;font-weight:800}
+  #toast.on{opacity:1}
+  .chart{width:100%;height:auto}
+  .chart text{font-family:Nunito,sans-serif;font-weight:700}
+  ::-webkit-scrollbar{width:10px;height:10px} ::-webkit-scrollbar-thumb{background:#d9c49a;border-radius:10px} nav::-webkit-scrollbar-thumb{background:rgba(255,226,170,.3)}
+  @media (max-width:760px){ .wrap{display:block} nav{width:auto;height:auto;position:static;display:flex;flex-wrap:wrap;gap:4px;border-right:0;border-bottom:5px solid #4a2a0c} nav .brand{width:100%;padding-bottom:8px}
+    nav a .nt{display:none} nav a{padding:6px} nav .out{width:auto;margin:0} main{padding:16px} }
+
+  /* ---- nature: sky, clouds, hills, vines and grass ---- */
+  body{background:linear-gradient(180deg,#cfeaf8 0,#e8f3ea 210px,#f6eedb 520px,#f3ead6 100%);background-attachment:fixed}
+  body::before{content:"";position:fixed;inset:0 0 auto 0;height:240px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22900%22%20height%3D%22220%22%3E%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.75%22%3E%3Cellipse%20cx%3D%22120%22%20cy%3D%2270%22%20rx%3D%2270%22%20ry%3D%2224%22/%3E%3Cellipse%20cx%3D%22170%22%20cy%3D%2258%22%20rx%3D%2246%22%20ry%3D%2230%22/%3E%3Cellipse%20cx%3D%2290%22%20cy%3D%2260%22%20rx%3D%2236%22%20ry%3D%2222%22/%3E%3Cellipse%20cx%3D%22560%22%20cy%3D%22120%22%20rx%3D%2290%22%20ry%3D%2226%22/%3E%3Cellipse%20cx%3D%22620%22%20cy%3D%22104%22%20rx%3D%2252%22%20ry%3D%2232%22/%3E%3Cellipse%20cx%3D%22520%22%20cy%3D%22110%22%20rx%3D%2240%22%20ry%3D%2222%22/%3E%3C/g%3E%3C/svg%3E") repeat-x 0 10px;animation:drift 120s linear infinite;pointer-events:none;z-index:0;opacity:.9}
+  body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:150px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221600%22%20height%3D%22220%22%20viewBox%3D%220%200%201600%20220%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%20120%20C200%2040%20380%2060%20560%20110%20S900%20170%201100%20100%201450%2050%201600%2090%20V220%20H0Z%22%20fill%3D%22%23cfe5a8%22/%3E%3Cpath%20d%3D%22M0%20160%20C240%20110%20420%20130%20640%20160%20S1050%20200%201250%20150%201500%20130%201600%20150%20V220%20H0Z%22%20fill%3D%22%23b6d98a%22/%3E%3Cpath%20d%3D%22M0%20195%20C300%20170%20600%20185%20900%20196%20S1400%20182%201600%20190%20V220%20H0Z%22%20fill%3D%22%239ccc6c%22/%3E%3C/svg%3E") no-repeat bottom/100% 100%;pointer-events:none;z-index:0;opacity:.75}
+  @keyframes drift{from{background-position:0 10px}to{background-position:900px 10px}}
+  .wrap{position:relative;z-index:1}
+  main::before{content:"";position:fixed;right:34px;top:22px;width:86px;height:86px;border-radius:50%;background:radial-gradient(circle,#fff6b8 0,#ffd85a 45%,rgba(255,200,60,0) 70%);pointer-events:none;z-index:-1;animation:sun 6s ease-in-out infinite}
+  @keyframes sun{50%{transform:scale(1.08)}}
+  nav{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22228%22%20height%3D%2260%22%3E%3Cpath%20d%3D%22M0%206%20C40%2022%2070%204%20110%2014%20S180%2026%20228%208%22%20stroke%3D%22%235f8f2e%22%20stroke-width%3D%223%22%20fill%3D%22none%22/%3E%3Cg%20fill%3D%22%237cbf45%22%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%2216%22%20rx%3D%229%22%20ry%3D%225%22%20transform%3D%22rotate%2830%2030%2016%29%22/%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2210%22%20rx%3D%228%22%20ry%3D%224.5%22%20transform%3D%22rotate%28-25%2062%2010%29%22/%3E%3Cellipse%20cx%3D%2298%22%20cy%3D%2220%22%20rx%3D%229%22%20ry%3D%225%22%20transform%3D%22rotate%2840%2098%2020%29%22/%3E%3Cellipse%20cx%3D%22140%22%20cy%3D%2216%22%20rx%3D%228%22%20ry%3D%224.5%22%20transform%3D%22rotate%28-30%20140%2016%29%22/%3E%3Cellipse%20cx%3D%22176%22%20cy%3D%2222%22%20rx%3D%229%22%20ry%3D%225%22%20transform%3D%22rotate%2835%20176%2022%29%22/%3E%3Cellipse%20cx%3D%22208%22%20cy%3D%2212%22%20rx%3D%228%22%20ry%3D%224.5%22%20transform%3D%22rotate%28-20%20208%2012%29%22/%3E%3C/g%3E%3Cg%20fill%3D%22%23ffd34d%22%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2230%22%20r%3D%224%22/%3E%3Ccircle%20cx%3D%22158%22%20cy%3D%2232%22%20r%3D%224%22/%3E%3C/g%3E%3Cg%20fill%3D%22%23ff9fb5%22%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2230%22%20r%3D%223.5%22/%3E%3Ccircle%20cx%3D%22196%22%20cy%3D%2234%22%20r%3D%223.5%22/%3E%3C/g%3E%3C/svg%3E") no-repeat 0 0,repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 2px,transparent 2px 26px),linear-gradient(90deg,var(--wood2),var(--wood) 40%,var(--wood3));padding-top:34px;padding-bottom:64px}
+  nav::after{content:"";position:sticky;display:block;bottom:-64px;margin:18px -12px -64px;height:30px;opacity:.9;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22120%22%20height%3D%2240%22%3E%3Cg%20fill%3D%22%236cb43c%22%3E%3Cpath%20d%3D%22M0%2040%20L6%2012%20L10%2040Z%22/%3E%3Cpath%20d%3D%22M8%2040%20L18%204%20L20%2040Z%22/%3E%3Cpath%20d%3D%22M20%2040%20L26%2016%20L30%2040Z%22/%3E%3Cpath%20d%3D%22M34%2040%20L44%206%20L46%2040Z%22/%3E%3Cpath%20d%3D%22M48%2040%20L52%2018%20L58%2040Z%22/%3E%3Cpath%20d%3D%22M60%2040%20L70%208%20L72%2040Z%22/%3E%3Cpath%20d%3D%22M76%2040%20L80%2014%20L86%2040Z%22/%3E%3Cpath%20d%3D%22M88%2040%20L98%202%20L100%2040Z%22/%3E%3Cpath%20d%3D%22M104%2040%20L110%2016%20L114%2040Z%22/%3E%3C/g%3E%3Cg%20fill%3D%22%234f9a2c%22%3E%3Cpath%20d%3D%22M14%2040%20L22%2020%20L24%2040Z%22/%3E%3Cpath%20d%3D%22M40%2040%20L48%2022%20L50%2040Z%22/%3E%3Cpath%20d%3D%22M66%2040%20L76%2024%20L78%2040Z%22/%3E%3Cpath%20d%3D%22M94%2040%20L104%2020%20L106%2040Z%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2214%22%20r%3D%224%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2214%22%20r%3D%221.6%22%20fill%3D%22%23ffc93c%22/%3E%3Ccircle%20cx%3D%2284%22%20cy%3D%2210%22%20r%3D%224%22%20fill%3D%22%23ff8fa8%22/%3E%3C/svg%3E") repeat-x bottom/120px 40px}
+  .panel,.card{background-color:rgba(255,251,240,.94);backdrop-filter:blur(2px)}
+  .panel{position:relative}
+  .panel::after{content:"";position:absolute;top:-6px;right:-6px;width:54px;height:54px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Cpath%20d%3D%22M60%204%20C30%204%208%2020%208%2046%20C8%2052%2010%2058%2012%2060%20C40%2060%2060%2038%2060%204Z%22%20fill%3D%22%23a9d77d%22%20opacity%3D%22.55%22/%3E%3Cpath%20d%3D%22M12%2060%20C24%2040%2038%2024%2058%206%22%20stroke%3D%22%236aa63f%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%20opacity%3D%22.6%22/%3E%3C/svg%3E") no-repeat center/contain;pointer-events:none;transform:rotate(8deg)}
+  .top h1::before{content:"🌱 ";font-size:22px}
+  .card .v{text-shadow:0 1px 0 #fff}
+  #login{position:relative;z-index:1}
+  #livedot{display:inline-block;margin-top:6px;font-size:11px;color:#c9b38b;padding:1px 9px;border-radius:12px;background:rgba(0,0,0,.2)}
+  #livedot.on{color:#a7e27b} #livedot.blink{animation:blink 1s} @keyframes blink{30%{background:#7cbf45;color:#fff}}
+  .livep{max-height:330px} .lrow{display:flex;gap:10px;align-items:center;padding:7px 4px;border-bottom:1.5px dashed #efe1c2} .lrow:last-child{border-bottom:0}
+  .lrow .li{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#f1f8e6;flex:none} .lrow.money .li{background:#fff1c9} .lrow .lt{flex:1} .lrow .lt a{color:var(--ink);text-decoration:none}
+  .bar2{height:14px;border-radius:10px;background:#efe1c2;overflow:hidden;margin:6px 0} .bar2 i{display:block;height:100%;border-radius:10px}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px} .chead{text-align:center;font:800 12px var(--disp);color:var(--wood);text-transform:uppercase}
+  .cday{min-height:96px;background:rgba(255,251,240,.95);border:2px solid var(--line);border-radius:14px;padding:6px;font-size:12px} .cday.off{background:transparent;border-color:transparent}
+  .cday.today{border-color:var(--sun-dk);box-shadow:0 0 0 3px #ffc93c55} .cday b{font:800 15px var(--disp);color:var(--wood)}
+  .cev{border-radius:8px;padding:2px 6px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+  .riskbox{background:#fff7e1;border:2px dashed #f2d68a;border-radius:14px;padding:10px 12px;margin:10px 0;font-size:13px} .riskbox.hold{background:#fde7e1;border-color:#f3bcae} .riskbox button{margin-top:8px}
+  .dstrip{display:flex;gap:3px;margin-bottom:10px} .dstrip i{flex:1;height:14px;border-radius:4px;background:#efe1c2} .dstrip i.on{background:linear-gradient(#8fd06a,var(--green))}
+  .tl{max-height:420px;overflow:auto;padding:2px} .tli{display:flex;gap:10px;margin:0 0 10px;align-items:flex-start}
+  .tld{width:30px;height:30px;border-radius:50%;background:#fffaf0;border:2px solid #cfe5a8;display:grid;place-items:center;flex:none;font-size:14px}
+  .tli.k-flag .tld{border-color:#f3bcae} .tli.k-withdraw .tld,.tli.k-deposit .tld,.tli.k-buy .tld{border-color:#f2d68a}
+  .abx{display:flex;flex-direction:column;gap:2px;margin-top:4px;font-size:12px} .abx span{background:#f6efdc;border-radius:8px;padding:1px 6px}
+  .langsw{display:flex;gap:4px;justify-content:center;margin-top:8px} .langsw button{padding:2px 9px;font-size:11.5px;border-radius:10px;box-shadow:none;background:rgba(0,0,0,.18);color:#fde9c4;border-color:rgba(255,226,170,.3)}
+  .langsw button.on{background:var(--sun);color:var(--wood2);border-color:var(--sun-dk)} #login .langsw button{background:#f6ecd3;color:var(--wood)} #login .langsw button.on{background:var(--sun)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="shade"><div class="modal" id="modal"></div></div>
+<div id="toast"></div>
+<script>
+/* ---------- admin language: English or Italian ----------
+   Keys are the English text with numbers written as #1, #2… Text is swapped as it appears on screen. */
+const AL = {lang:"en", dict:null, cache:new Map(), collect:false, miss:new Set()};
+try{ AL.lang = localStorage.getItem("sv-admin-lang") === "it" ? "it" : "en"; AL.collect = !!localStorage.getItem("sv-admin-collect"); }catch(e){}
+const ANUM = /[+\-−]?\$?\d[\d,]*(?:\.\d+)?(?:%|[hmsd](?: \d+[hms])*\b)?/g;
+function atrOne(s){
+  const d = AL.dict; if(d[s] != null) return d[s];
+  const nums = [], k = s.replace(ANUM, m => { nums.push(m); return "#" + nums.length; });
+  if(d[k] != null) return d[k].replace(/#(\d+)/g, (m, i) => nums[i - 1] != null ? nums[i - 1] : m);
+  return null;
+}
+function atr(text){
+  if(AL.lang === "en" && !AL.collect) return text;
+  const str = String(text); if(!/[A-Za-z]{2}/.test(str) || !AL.dict) return str;
+  if(AL.cache.has(str)) return AL.cache.get(str);
+  const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(str), core = m[2];
+  let out = atrOne(core);
+  if(out == null){ const mm = /^([^A-Za-z#]*?)([A-Za-z#][\s\S]*?)([\s:!.…?]*)$/.exec(core); if(mm && (mm[1] || mm[3])){ const r = atrOne(mm[2]); if(r != null) out = mm[1] + r + (/[.!?…:]$/.test(r) ? "" : mm[3]); } }
+  if(out == null && core.includes(" · ")) out = core.split(" · ").map(x => { const r = atrOne(x); if(r == null && AL.collect) AL.miss.add(x.replace(ANUM, (() => { let n = 0; return () => "#" + (++n); })())); return r || x; }).join(" · ");
+  if(out == null && AL.collect){ let n = 0; AL.miss.add(core.replace(ANUM, () => "#" + (++n))); }
+  out = out == null ? str : m[1] + out + m[3];
+  AL.cache.set(str, out); return out;
+}
+const ASKIP = el => !el || el.closest && el.closest("script,style,textarea,.mono,[data-noi18n]");
+const ADONE = new WeakMap();
+function aNode(n){
+  if(n.nodeType === 3){ const v = n.data; if(ADONE.get(n) === v || !/[A-Za-z]{2}/.test(v) || ASKIP(n.parentElement)) return; const t = atr(v); ADONE.set(n, t); if(t !== v) n.data = t; return; }
+  if(n.nodeType !== 1 || ASKIP(n)) return;
+  aAttr(n);
+  const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT); let x = w.nextNode();
+  while(x){ if(x.nodeType === 3) aNode(x); else aAttr(x); x = w.nextNode(); }
+}
+function aAttr(el){ if(!el.getAttribute || ASKIP(el)) return; ["placeholder","title"].forEach(a => { const v = el.getAttribute(a); if(v && /[A-Za-z]{2}/.test(v)){ const t = atr(v); if(t !== v) el.setAttribute(a, t); } }); }
+async function adminLangStart(){
+  document.documentElement.lang = AL.lang;
+  if(AL.lang === "it"){ try{ AL.dict = await (await fetch("/i18n/admin-it.json", {cache:"no-cache"})).json(); }catch(e){ AL.dict = null; } }
+  else if(AL.collect) AL.dict = {};
+  if(!AL.dict) return;
+  aNode(document.body);
+  new MutationObserver(list => { for(const m of list){ if(m.type === "characterData") aNode(m.target); else if(m.type === "attributes") aAttr(m.target); else m.addedNodes.forEach(aNode); } })
+    .observe(document.body, {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:["placeholder","title"]});
+  const c0 = window.confirm.bind(window); window.confirm = msg => c0(atr(msg));
+}
+function setAdminLang(l){ try{ localStorage.setItem("sv-admin-lang", l); }catch(e){} location.reload(); }
+adminLangStart();
+
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => Number(n || 0).toLocaleString("en-US", {maximumFractionDigits: 4});
+const when = d => d ? new Date(d).toLocaleString() : "—";
+const ago = d => { if(!d) return "never"; const s = (Date.now() - new Date(d)) / 1000; return s < 90 ? "just now" : s < 5400 ? Math.round(s/60) + " min ago" : s < 129600 ? Math.round(s/3600) + " h ago" : Math.round(s/86400) + " d ago"; };
+const txLink = (net, tx) => !tx ? "—" : `<a class="mono" target="_blank" rel="noopener" href="${net === "TRC20" ? "https://tronscan.org/#/transaction/" + esc(tx.replace(/^0x/, "")) : "https://bscscan.com/tx/" + esc(tx.startsWith("0x") ? tx : "0x" + tx)}">${esc(tx.slice(0, 12))}…</a>`;
+const addrLink = (net, a) => `<a class="mono" target="_blank" rel="noopener" href="${net === "TRC20" ? "https://tronscan.org/#/address/" : "https://bscscan.com/address/"}${esc(a)}">${esc(a)}</a>`;
+let TOKEN = sessionStorage.getItem("sv-admin") || "", VIEW = "dash", SUB = {}, CACHE = {};
+
+function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2600); }
+async function api(method, url, body){
+  const r = await fetch(url, {method, headers: {"content-type": "application/json", authorization: "Bearer " + TOKEN}, body: body ? JSON.stringify(body) : undefined});
+  const j = await r.json().catch(() => ({}));
+  if(r.status === 401 && url !== "/api/admin/login"){ TOKEN = ""; sessionStorage.removeItem("sv-admin"); render(); throw new Error("Signed out"); }
+  if(!r.ok) throw new Error(j.error || ("Error " + r.status));
+  return j;
+}
+function modal(html, wide){ const m = $("#modal"); m.className = "modal" + (wide ? " wide" : ""); m.innerHTML = html; $("#shade").classList.add("on"); }
+function closeModal(){ $("#shade").classList.remove("on"); }
+$("#shade").addEventListener("click", e => { if(e.target.id === "shade") closeModal(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeModal(); });
+
+/* ---------- sign in ---------- */
+function loginView(){
+  $("#app").innerHTML = `<form id="login"><h1 data-noi18n>Sunny Valley</h1><div class="muted">🔐 Admin panel</div><div class="langsw" data-noi18n style="justify-content:center;margin:0 0 6px"><button type="button" class="${AL.lang === "en" ? "on" : ""}" onclick="setAdminLang('en')">🇬🇧 EN</button><button type="button" class="${AL.lang === "it" ? "on" : ""}" onclick="setAdminLang('it')">🇮🇹 IT</button></div>
+    <label>Admin name</label><input name="user" autocomplete="username" required>
+    <label>Password</label><input name="password" type="password" autocomplete="current-password" required>
+    <div id="l2" style="display:none"><label>Code from your authenticator app</label><input name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+    <div class="err" id="lerr"></div><button class="pri" style="width:100%;margin-top:6px">Sign in</button></form>`;
+  $("#login").onsubmit = async e => {
+    e.preventDefault(); const f = new FormData(e.target);
+    try{ const j = await api("POST", "/api/admin/login", {user: f.get("user"), password: f.get("password"), code: f.get("code") || undefined});
+      if(j.need2fa){ $("#l2").style.display = ""; $("#lerr").textContent = "Enter the 6-digit code from your authenticator app."; return; }
+      TOKEN = j.token; sessionStorage.setItem("sv-admin", TOKEN); render(); }
+    catch(err){ $("#lerr").textContent = err.message; }
+  };
+}
+/* ---------- live feed (server-sent events) ---------- */
+const LIVE = {es:null, items:[]};
+const LIVE_ICON = {signup:"🌱", withdraw:"💸", flag:"🚩", buy:"🛒", deposit:"🪙", ticket:"💬", market:"🧺", hold:"⛔"};
+function liveRow(e){ return `<div class="lrow ${e.money ? "money" : ""}"><span class="li">${LIVE_ICON[e.type] || "•"}</span><span class="lt">${e.user ? `<a href="#" onclick="userModal(${e.user});return false">${esc(e.text)}</a>` : esc(e.text)}</span><span class="muted">${ago(e.at)}</span></div>`; }
+function liveDraw(){ const el = $("#livefeed"); if(el) el.innerHTML = LIVE.items.slice(0, 25).map(liveRow).join("") || `<div class="empty">Quiet on the farm right now.</div>`; }
+function liveStart(){
+  if(LIVE.es || !TOKEN || !window.EventSource) return;
+  const es = LIVE.es = new EventSource("/api/admin/live?t=" + encodeURIComponent(TOKEN));
+  es.addEventListener("feed", ev => { let e; try{ e = JSON.parse(ev.data); }catch(_){ return; }
+    LIVE.items.unshift(e); LIVE.items = LIVE.items.slice(0, 60); liveDraw();
+    const d = $("#livedot"); if(d){ d.classList.remove("blink"); void d.offsetWidth; d.classList.add("blink"); }
+    if(e.money || e.type === "flag" || e.type === "ticket") toast((LIVE_ICON[e.type] || "") + " " + e.text);
+    if(["withdraw","flag","ticket","hold"].includes(e.type)) badges(); });
+  es.onopen = () => { const d = $("#livedot"); if(d) d.classList.add("on"); };
+  es.onerror = () => { const d = $("#livedot"); if(d) d.classList.remove("on"); };
+}
+async function liveLoad(){ try{ const r = await api("GET", "/api/admin/live/recent"); const seen = new Set(LIVE.items.map(x => x.type + x.text)); r.forEach(x => { if(!seen.has(x.type + x.text)) LIVE.items.push(x); }); LIVE.items.sort((a, b) => new Date(b.at) - new Date(a.at)); liveDraw(); }catch(e){} }
+
+/* ---------- economy simulator ---------- */
+async function sim(m){
+  const b = await api("GET", "/api/admin/sim-base"), s = b.settings, v = b.vp7, a = b.act, own = ME.role === "owner";
+  const perDay = v.earners ? v.earned / 7 / v.earners : 0;
+  const f = SUB.simf || {rate: s.vp_per_1000_usdt, cap: s.vp_daily_cap, login: s.vp_login, task: s.vp_task, fee: s.withdraw_fee_pct, players: Math.max(a.wau, 1), earnPct: a.wau ? Math.round(v.earners / a.wau * 100) : 30, cashPct: 60, income: Math.round((b.deposits30 + a.sales30) * 100) / 100};
+  const field = (k, label, step, hint) => `<div><label>${label}</label><input data-f="${k}" type="number" step="${step || 1}" value="${f[k]}">${hint ? `<div class="muted" style="font-size:12px">${hint}</div>` : ""}</div>`;
+  m.innerHTML = `<div class="top"><h1>Economy simulator</h1></div>
+    <p class="muted">Change the numbers and see what a month of Valley Points would cost before you change the real settings. It starts from the last 7 days: ${fmt(v.earners)} players earned ${fmt(v.earned)} VP (≈ ${fmt(Math.round(perDay))} VP per player per day).</p>
+    <div class="grid2 panel" style="gap:0 16px">
+      ${field("rate", "USDT for 1000 VP", "0.01", "now " + s.vp_per_1000_usdt)}${field("cap", "Daily VP limit per player", 1, "now " + s.vp_daily_cap)}
+      ${field("login", "VP for daily login", 1, "now " + s.vp_login)}${field("task", "VP per daily task", 1, "now " + s.vp_task)}
+      ${field("fee", "Withdrawal fee (%)", "0.1", "now " + s.withdraw_fee_pct)}${field("players", "Players next month", 1, "played this week: " + a.wau)}
+      ${field("earnPct", "Players who earn VP (%)", 1)}${field("cashPct", "VP that gets cashed out (%)", 1, "the rest stays in wallets")}
+      ${field("income", "Money in per month (USD)", "0.01", "last 30 days: deposits $" + fmt(b.deposits30) + " + shop $" + fmt(a.sales30))}
+    </div><div id="simout"></div>
+    ${own ? `<div class="row"><button class="pri" id="simsave" style="flex:0 0 auto">Use these VP settings</button><span class="muted">Saves rate, daily limit, login, task and fee to the real settings.</span></div>` : ""}`;
+  const calc = () => {
+    m.querySelectorAll("[data-f]").forEach(i => f[i.dataset.f] = +i.value || 0); SUB.simf = f;
+    const ratio = (s.vp_login + 5 * s.vp_task) ? (f.login + 5 * f.task) / (s.vp_login + 5 * s.vp_task) : 1;
+    const day = Math.min(f.cap, (perDay || (f.login + 3 * f.task)) * ratio), earners = f.players * f.earnPct / 100;
+    const vpMonth = day * earners * 30, usdt = vpMonth * f.cashPct / 100 * f.rate / 1000, fees = usdt * f.fee / 100, out = usdt - fees, margin = f.income - out;
+    const card = (k, val, sub, col) => `<div class="card"><div class="k">${k}</div><div class="v" style="${col ? "color:" + col : ""}">${val}</div>${sub ? `<div class="s">${sub}</div>` : ""}</div>`;
+    $("#simout").innerHTML = `<div class="cards">${card("VP given per month", fmt(Math.round(vpMonth)), fmt(Math.round(day)) + " VP a day × " + fmt(Math.round(earners)) + " players")}
+      ${card("Paid out per month", fmt(Math.round(out * 100) / 100) + " USDT", "after " + f.fee + "% fee ($" + fmt(Math.round(fees * 100) / 100) + " kept)")}
+      ${card("Per active player", "$" + fmt(earners ? Math.round(out / earners * 100) / 100 : 0), "a month")}
+      ${card("Left after payouts", "$" + fmt(Math.round(margin * 100) / 100), margin >= 0 ? "money in covers the payouts 👍" : "payouts are bigger than money in ⚠️", margin >= 0 ? "var(--green-dk)" : "var(--red)")}</div>
+      <div class="panel"><h2>${margin >= 0 ? "🌤️ Looks healthy" : "⛈️ Too generous"}</h2><div class="bar2"><i style="width:${Math.min(100, f.income ? out / f.income * 100 : 100)}%;background:${margin >= 0 ? "var(--green)" : "var(--red)"}"></i></div>
+      <p class="muted">Payouts use ${f.income ? Math.round(out / f.income * 100) : "∞"}% of the money coming in. Under 50% is safe, 50–80% is tight, over 100% loses money.</p></div>`;
+  };
+  m.querySelectorAll("[data-f]").forEach(i => i.oninput = calc); calc();
+  if($("#simsave")) $("#simsave").onclick = async () => { if(!confirm("Save these VP settings for everyone?")) return;
+    await api("PUT", "/api/admin/settings", {settings: {vp_per_1000_usdt: f.rate, vp_daily_cap: f.cap, vp_login: f.login, vp_task: f.task, withdraw_fee_pct: f.fee}}); toast("Saved"); };
+}
+
+/* ---------- calendar ---------- */
+async function calendar(m){
+  const mon = SUB.cal || new Date().toISOString().slice(0, 7), d = await api("GET", "/api/admin/calendar?month=" + mon);
+  const [Y, M] = mon.split("-").map(Number), first = new Date(Y, M - 1, 1), days = new Date(Y, M, 0).getDate(), lead = (first.getDay() + 6) % 7;
+  const COL = {mela:["🎪","#fde2b5"], offer:["🎁","#dff1cf"], storm:["⛈️","#dde6f2"], promo:["🏷️","#f8e0ea"]};
+  const on = day => { const a = new Date(Y, M - 1, day), z = new Date(Y, M - 1, day + 1); return d.items.filter(x => new Date(x.s) < z && new Date(x.e || x.s) >= a); };
+  const shift = k => { const t = new Date(Y, M - 1 + k, 1); return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0"); };
+  const today = new Date();
+  let cells = Array.from({length: lead}, () => `<div class="cday off"></div>`).join("");
+  for(let i = 1; i <= days; i++){ const its = on(i), isT = today.getFullYear() === Y && today.getMonth() === M - 1 && today.getDate() === i;
+    cells += `<div class="cday ${isT ? "today" : ""}"><b>${i}</b>${its.map(x => `<div class="cev" style="background:${COL[x.kind][1]}" title="${esc(x.title)} · ${when(x.s)}${x.e ? " – " + when(x.e) : ""}">${COL[x.kind][0]} ${esc(x.title)}</div>`).join("")}</div>`; }
+  m.innerHTML = `<div class="top"><h1>Calendar</h1><div style="display:flex;gap:10px;align-items:center"><button id="cp">‹</button><b style="font:800 18px var(--disp);min-width:150px;text-align:center">${first.toLocaleString("en", {month:"long", year:"numeric"})}</b><button id="cn">›</button></div></div>
+    <div class="row" style="margin-bottom:10px">${Object.entries(COL).map(([k, [e, c]]) => `<span class="pill" style="background:${c};flex:0 0 auto">${e} ${k}</span>`).join("")}<span class="muted" style="flex:1">Add things from Mela & events, Offers & codes, and Village & weather.</span></div>
+    <div class="cal">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x => `<div class="chead">${x}</div>`).join("")}${cells}</div>`;
+  $("#cp").onclick = () => { SUB.cal = shift(-1); show(); }; $("#cn").onclick = () => { SUB.cal = shift(1); show(); };
+}
+
+/* ---------- push to a group ---------- */
+function segPanel(m){
+  m.insertAdjacentHTML("beforeend", `<div class="panel"><h2>🎯 Push to a group of players</h2><p class="muted">Pick who gets it. Leave a box empty to skip that filter.</p>
+    <div class="grid2"><div><label>From level</label><input id="sg1" type="number" min="1"></div><div><label>Up to level</label><input id="sg2" type="number" min="1"></div>
+      <div><label>Played in the last … days</label><input id="sg3" type="number" min="1" placeholder="e.g. 7"></div><div><label>Away for more than … days</label><input id="sg4" type="number" min="1" placeholder="e.g. 3 (bring them back)"></div>
+      <div><label>Bought something</label><select id="sg5"><option value="">Doesn't matter</option><option value="yes">Yes</option><option value="no">No, never</option></select></div>
+      <div><label>Language</label><select id="sg6"><option value="">Any</option>${["en","ru","pt","es","vi","ar","fa","id","fr","th","zh","pl","ka","it","tr"].map(l => `<option>${l}</option>`).join("")}</select></div></div>
+    <div class="row"><div style="flex:0 0 200px"><label>Title</label><input id="sgt" value="Sunny Valley"></div><div><label>Message</label><input id="sgb" maxlength="180" placeholder="e.g. Your crops miss you! Come back for a gift 🎁"></div></div>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="sgn" style="width:auto" checked> Also show it in the game</label>
+    <div class="row" style="margin-top:8px"><button id="sgc" style="flex:0 0 auto">Count players</button><button class="pri" id="sgs" style="flex:0 0 auto">Send</button><span id="sgr" class="muted"></span></div></div>`);
+  const filters = () => ({minLevel: $("#sg1").value, maxLevel: $("#sg2").value, activeDays: $("#sg3").value, awayDays: $("#sg4").value, buyers: $("#sg5").value, lang: $("#sg6").value});
+  $("#sgc").onclick = async () => { const r = await api("POST", "/api/admin/push/segment", {filters: filters(), dry: true}); $("#sgr").textContent = r.n + " players · " + r.reach + " have notifications on"; };
+  $("#sgs").onclick = async () => { const c = await api("POST", "/api/admin/push/segment", {filters: filters(), dry: true}); if(!confirm("Send to " + c.n + " players?")) return;
+    try{ const r = await api("POST", "/api/admin/push/segment", {filters: filters(), title: $("#sgt").value, body: $("#sgb").value, inGame: $("#sgn").checked}); $("#sgr").textContent = "Sent: " + r.players + " players, " + r.sent + " phones"; toast("Sent"); }catch(e){ toast(e.message); } };
+}
+
+/* ---------- player timeline ---------- */
+const TL_ICON = {join:"🌱", vp:"⭐", buy:"🛒", withdraw:"💸", deposit:"🪙", flag:"🚩", device:"📱", market:"🧺", ticket:"💬", promo:"🏷️", admin:"🔐"};
+async function timeline(id){
+  const el = $("#utl"); if(!el) return;
+  try{ const d = await api("GET", `/api/admin/users/${id}/timeline`), set = new Set(d.days.map(x => String(x).slice(0, 10)));
+    const strip = Array.from({length: 30}, (_, i) => { const t = new Date(Date.now() - (29 - i) * 864e5).toISOString().slice(0, 10); return `<i class="${set.has(t) ? "on" : ""}" title="${t}"></i>`; }).join("");
+    el.innerHTML = `<div class="muted" style="margin-bottom:6px">Days played, last 30:</div><div class="dstrip">${strip}</div>
+      <div class="tl">${d.events.map(e => `<div class="tli k-${e.kind}"><span class="tld">${TL_ICON[e.kind] || "•"}</span><div><div>${esc(e.text)}</div><div class="muted" style="font-size:12px">${e.at ? when(e.at) : ""}</div></div></div>`).join("") || `<div class="empty">Nothing yet.</div>`}</div>`;
+  }catch(e){ el.textContent = e.message; }
+}
+
+/* ---------- player analytics ---------- */
+async function analytics(m){
+  const days = SUB.an || 30, d = await api("GET", "/api/admin/analytics?days=" + days), h = d.head;
+  const card = (k, v, s) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ""}</div>`;
+  const pct = v => v == null ? "—" : v + "%";
+  const W = 760, H = 220, L = 40, B = 28, rows = d.daily, max = Math.max(1, ...rows.map(r => Math.max(r.active, r.signups))), step = (W - L - 10) / rows.length, y = v => 12 + (H - 12 - B) * (1 - v / max);
+  let g = `<svg class="chart" viewBox="0 0 ${W} ${H}">`;
+  for(let i = 0; i <= 4; i++){ const v = Math.round(max * i / 4); g += `<line x1="${L}" x2="${W - 6}" y1="${y(v)}" y2="${y(v)}" stroke="#efe1c2"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#8a6c44">${v}</text>`; }
+  const bw = Math.max(2, Math.min(16, step * .6));
+  rows.forEach((r, i) => { const x = L + step * i + step / 2;
+    g += `<rect x="${x - bw / 2}" y="${y(r.signups)}" width="${bw}" height="${H - B - y(r.signups)}" fill="#ffc93c" rx="2"><title>${r.day}: ${r.signups} new</title></rect>`;
+    if(i % Math.ceil(rows.length / 10) === 0) g += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#8a6c44">${r.day.slice(5)}</text>`; });
+  g += `<polyline fill="none" stroke="#5aa53a" stroke-width="2.5" points="${rows.map((r, i) => (L + step * i + step / 2) + "," + y(r.active)).join(" ")}"/>`;
+  rows.forEach((r, i) => g += `<circle cx="${L + step * i + step / 2}" cy="${y(r.active)}" r="3" fill="#5aa53a"><title>${r.day}: ${r.active} played</title></circle>`);
+  g += `<rect x="${W - 230}" y="0" width="10" height="10" fill="#5aa53a"/><text x="${W - 215}" y="9" font-size="11.5">Players who played</text><rect x="${W - 100}" y="0" width="10" height="10" fill="#ffc93c"/><text x="${W - 85}" y="9" font-size="11.5">New sign-ups</text></svg>`;
+  const lvMax = Math.max(1, ...d.levels.map(l => l.players));
+  const hrMax = Math.max(1, ...d.hours.map(x => x.n));
+  m.innerHTML = `<div class="top"><h1>Player analytics</h1><div class="tabs" style="margin:0">${[7, 30, 90].map(x => `<button data-d="${x}" class="${x === days ? "on" : ""}">${x} days</button>`).join("")}</div></div>
+    <div class="cards">${card("Played today", fmt(h.dau), "daily players")}${card("This week", fmt(h.wau), "played in the last 7 days")}${card("This month", fmt(h.mau), "played in the last 30 days")}
+      ${card("Stickiness", h.mau ? Math.round(h.dau / h.mau * 100) + "%" : "—", "today ÷ this month (20%+ is good)")}${card("All players", fmt(h.total), fmt(h.banned) + " banned" + (d.payers != null ? " · " + fmt(d.payers) + " bought something" : ""))}</div>
+    <div class="cards">${card("Came back next day", pct(d.retention.d1), "of new players (day 1)")}${card("Came back after a week", pct(d.retention.d7), "day 7")}${card("Came back after a month", pct(d.retention.d30), "day 30")}</div>
+    <div class="panel"><h2>Players per day</h2>${g}</div>
+    <div class="grid2" style="gap:16px">
+      <div class="panel"><h2>Where players stop</h2><p class="muted">Players by level. "Gone" = not seen for 7 days. A level with many gone players is too hard or too slow.</p>
+        <table><tr><th>Level</th><th>Players</th><th>Gone</th><th></th></tr>${d.levels.map(l => `<tr><td>${l.level}</td><td>${l.players}</td><td>${l.gone} <span class="muted">(${Math.round(l.gone / l.players * 100)}%)</span></td>
+          <td style="width:45%"><div style="height:10px;border-radius:5px;background:#efe1c2;overflow:hidden"><div style="height:100%;width:${l.players / lvMax * 100}%;background:linear-gradient(90deg,#5aa53a ${100 - l.gone / l.players * 100}%,#e0663f 0)"></div></div></td></tr>`).join("")}</table></div>
+      <div class="panel"><h2>When players play</h2><p class="muted">Last time seen, by hour (Dhaka time), last 7 days. Good hours for melas and push messages.</p>
+        <div style="display:flex;align-items:flex-end;gap:3px;height:140px">${Array.from({length: 24}, (_, i) => { const n = (d.hours.find(x => x.h === i) || {n: 0}).n; return `<div title="${i}:00 · ${n}" style="flex:1;background:#5aa53a;border-radius:3px 3px 0 0;height:${Math.max(2, n / hrMax * 100)}%"></div>`; }).join("")}</div>
+        <div style="display:flex;justify-content:space-between" class="muted"><span>0</span><span>6</span><span>12</span><span>18</span><span>23</span></div>
+        <h3>Languages</h3><div class="muted">${d.langs.map(l => esc(l.lang) + " " + l.n).join(" · ")}</div></div>
+    </div>
+    <div class="panel"><h2>New players and how many came back</h2><table><tr><th>Joined</th><th>New</th><th>Next day</th><th>After 7 days</th><th>After 30 days</th></tr>
+      ${d.cohorts.map(c => `<tr><td>${c.day}</td><td>${c.n}</td>${["1", "7", "30"].map(k => `<td>${c["has" + k] ? Math.round(c["d" + k] / c.n * 100) + "% <span class='muted'>(" + c["d" + k] + ")</span>" : `<span class="muted">not yet</span>`}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="5" class="muted">No sign-ups in the last 45 days.</td></tr>`}</table></div>`;
+  m.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { SUB.an = +b.dataset.d; show(); });
+}
+
+/* ---------- many farms on one phone ---------- */
+async function linked(m){
+  const groups = await api("GET", "/api/admin/linked");
+  m.innerHTML = `<div class="top"><h1>Multi-accounts</h1></div>
+    <p class="muted">Farms that were opened on the same phone. <b>Same phone</b>: the game's own id on the phone matched. <b>Same phone and address</b>: the phone looked identical and used the same internet address. Families can share a phone, so look at VP and payouts before you ban. Settings → "Security" sets how many farms one phone may make and whether linked farms earn VP or referral rewards.</p>
+    ${groups.length ? groups.map((g, gi) => `<div class="panel"><div class="top" style="margin-bottom:6px"><h2 style="margin:0">${g.users.length} farms · <span class="pill ${g.how === "same phone" ? "r" : "a"}">${esc(g.how)}</span></h2>
+        ${ME.role === "finance" ? "" : `<button class="sm bad" data-keep="${gi}">Ban all but the oldest</button>`}</div>
+      <table><tr><th>#</th><th>Farm</th><th>Level</th><th>VP</th><th>Paid out</th><th>Joined</th><th></th></tr>${g.users.map(u => `<tr class="click" data-u="${u.id}"><td>${u.id}</td><td><b>${esc(u.name)}</b><div class="muted">${esc(u.email)}</div></td>
+        <td>${u.level}</td><td>${fmt(u.vp)}</td><td>${u.paid ? "$" + fmt(u.paid) : "—"}</td><td>${when(u.created_at)}${u.referred_by && g.users.some(x => x.id === u.referred_by) ? ` <span class="pill r">invited by #${u.referred_by}</span>` : ""}</td>
+        <td>${u.banned ? `<span class="pill r">banned</span>` : ""}</td></tr>`).join("")}</table></div>`).join("") : `<div class="panel"><div class="empty">No phone has more than one farm. 🎉</div></div>`}`;
+  m.querySelectorAll("tr[data-u]").forEach(tr => tr.onclick = () => userModal(+tr.dataset.u));
+  m.querySelectorAll("[data-keep]").forEach(b => b.onclick = async () => {
+    const g = groups[+b.dataset.keep], ban = g.users.slice(1).filter(u => !u.banned);
+    if(!ban.length) return toast("Nothing to ban");
+    if(!confirm("Ban " + ban.length + " farm(s) and keep #" + g.users[0].id + "?")) return;
+    for(const u of ban) await api("POST", `/api/admin/users/${u.id}/ban`, {banned: true, reason: "More than one farm on one phone", rejectWithdrawals: true});
+    toast("Banned " + ban.length); badges(); show();
+  });
+}
+
+/* ---------- teams, market, storms ---------- */
+async function village(m){
+  const tab = SUB.vt || "teams", own = ME.role === "owner";
+  const tabs = `<div class="tabs">${[["teams", "Teams"], ["market", "Market"], ["storms", "Storms"]].map(([k, n]) => `<button data-t="${k}" class="${k === tab ? "on" : ""}">${n}</button>`).join("")}</div>`;
+  if(tab === "teams"){
+    const rows = await api("GET", "/api/admin/teams");
+    m.innerHTML = `<div class="top"><h1>Village</h1></div>${tabs}<div class="panel">${rows.length ? `<table><tr><th>Team</th><th>Leader</th><th>Farmers</th><th>Points this week</th><th>Chat (24 h)</th><th></th></tr>
+      ${rows.map(t => `<tr class="click" data-t2="${t.id}"><td>${t.badge} <b>${esc(t.name)}</b>${t.min_level > 1 ? `<div class="muted">level ${t.min_level}+</div>` : ""}</td><td>${esc(t.leader || "—")}</td><td>${t.members}</td><td>${fmt(t.score)}</td><td>${t.chat24}</td>
+        <td><button class="sm bad" data-del="${t.id}">Delete</button></td></tr>`).join("")}</table>` : `<div class="empty">No teams yet.</div>`}</div>`;
+    m.querySelectorAll("[data-del]").forEach(b => b.onclick = async e => { e.stopPropagation(); if(!confirm("Delete this team? Members can join or start another.")) return; await api("POST", `/api/admin/teams/${b.dataset.del}/delete`); toast("Deleted"); show(); });
+    m.querySelectorAll("tr[data-t2]").forEach(tr => tr.onclick = async () => { const id = tr.dataset.t2, d = await api("GET", "/api/admin/teams/" + id);
+      modal(`<h2>Team chat and farmers</h2><table><tr><th>Farmer</th><th>Level</th><th>Points</th></tr>${d.members.map(u => `<tr class="click" onclick="userModal(${u.id})"><td><b>${esc(u.name)}</b><div class="muted">${esc(u.email)}</div></td><td>${u.level}</td><td>${u.pts}</td></tr>`).join("")}</table>
+        <h3>Chat (newest first)</h3><table>${d.chat.map(c => `<tr><td class="muted" style="white-space:nowrap">${when(c.at)}</td><td><b>${esc(c.name || "system")}</b></td><td>${esc(c.text)}</td><td>${c.user_id ? `<button class="sm" data-cm="${c.id}">Remove</button>` : ""}</td></tr>`).join("")}</table>
+        <div class="acts"><button onclick="closeModal()">Close</button></div>`, true);
+      document.querySelectorAll("[data-cm]").forEach(b => b.onclick = async () => { await api("POST", `/api/admin/team-chat/${b.dataset.cm}/delete`); b.closest("tr").children[2].textContent = "(removed by support)"; b.remove(); }); });
+  } else if(tab === "market"){
+    const d = await api("GET", "/api/admin/market");
+    m.innerHTML = `<div class="top"><h1>Village</h1></div>${tabs}
+      <div class="panel"><h2>Sales in the last 7 days</h2>${d.stats.length ? `<table><tr><th>Good</th><th>Sales</th><th>Amount</th><th>Coins</th><th>Average each</th><th>Barn price</th></tr>${d.stats.map(s => `<tr><td>${esc(s.item)}</td><td>${s.sales}</td><td>${s.qty}</td><td>${fmt(s.coins)}</td><td>${s.unit}</td><td>${d.sell[s.item] || "—"}</td></tr>`).join("")}</table>` : `<div class="empty">No sales yet.</div>`}</div>
+      <div class="panel"><h2>Stalls</h2><table><tr><th>#</th><th>Seller</th><th>Good</th><th>Price</th><th>Status</th><th>Buyer</th><th></th></tr>${d.list.map(l => `<tr><td>${l.id}</td><td><a href="#" data-u="${l.seller_id}">${esc(l.seller)}</a></td><td>${esc(l.item)} × ${l.qty}</td><td>${fmt(l.price)}${l.price / l.qty > (d.sell[l.item] || 1) * 2.5 ? ` <span class="pill a">high</span>` : ""}</td>
+        <td><span class="pill ${l.status === "open" ? "g" : l.status === "sold" ? "b" : "a"}">${l.status}</span></td><td>${l.buyer_id ? `<a href="#" data-u="${l.buyer_id}">${esc(l.buyer || "")}</a>` : ""}</td><td>${l.status === "open" ? `<button class="sm" data-rm="${l.id}">Take down</button>` : ""}</td></tr>`).join("")}</table></div>`;
+    m.querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => { await api("POST", `/api/admin/market/${b.dataset.rm}/remove`); toast("Taken down, goods returned"); show(); });
+    m.querySelectorAll("[data-u]").forEach(a => a.onclick = e => { e.preventDefault(); userModal(+a.dataset.u); });
+  } else {
+    const rows = await api("GET", "/api/admin/storms"), now = Date.now();
+    m.innerHTML = `<div class="top"><h1>Village</h1></div>${tabs}
+      <p class="muted">A storm ruins some growing crops (not ripe ones) on farms without a greenhouse. Players get a banner and a push message 30 minutes before. Storms are planned by themselves (Settings → Storms); you can add one here.</p>
+      ${own ? `<div class="panel"><h2>Send a storm</h2><div class="row"><div><label>Starts in (minutes)</label><input id="si" type="number" value="30"></div><div><label>Lasts (minutes)</label><input id="sm" type="number" value="15"></div><button class="pri" id="sgo" style="flex:0 0 auto">Plan storm</button></div></div>` : ""}
+      <div class="panel"><table><tr><th>#</th><th>Starts</th><th>Ends</th><th>By</th><th>Status</th><th></th></tr>${rows.map(s => { const st = s.cancelled ? "cancelled" : new Date(s.ends_at) < now ? "over" : new Date(s.starts_at) < now ? "now" : "planned";
+        return `<tr><td>${s.id}</td><td>${when(s.starts_at)}</td><td>${when(s.ends_at)}</td><td>${esc(s.by_admin || "automatic")}</td><td><span class="pill ${st === "now" ? "r" : st === "planned" ? "a" : "b"}">${st}</span></td><td>${own && (st === "planned" || st === "now") ? `<button class="sm" data-sc="${s.id}">Cancel</button>` : ""}</td></tr>`; }).join("")}</table></div>`;
+    if($("#sgo")) $("#sgo").onclick = async () => { await api("POST", "/api/admin/storms", {inMinutes: +$("#si").value, minutes: +$("#sm").value}); toast("Storm planned"); show(); };
+    m.querySelectorAll("[data-sc]").forEach(b => b.onclick = async () => { await api("POST", `/api/admin/storms/${b.dataset.sc}/cancel`); toast("Cancelled"); show(); });
+  }
+  m.querySelectorAll(".tabs [data-t]").forEach(b => b.onclick = () => { SUB.vt = b.dataset.t; show(); });
+}
+
+/* ---------- finance ---------- */
+async function finance(m){
+  const days = SUB.fin || 30, d = await api("GET", "/api/admin/finance?days=" + days), t = d.totals, n = d.now;
+  const card = (k, v, s, cls) => `<div class="card"><div class="k">${k}</div><div class="v" style="${cls || ""}">${v}</div>${s ? `<div class="s">${s}</div>` : ""}</div>`;
+  const W = 760, H = 220, L = 50, B = 28, rows = d.daily.map(r => ({...r, deposits: +r.deposits || 0, sales: +r.sales || 0, payouts: +r.payouts || 0, fees: +r.fees || 0, gas_usd: +r.gas_usd || 0})), max = Math.max(1, ...rows.map(r => Math.max(r.deposits, r.payouts + r.gas_usd))), step = (W - L - 10) / rows.length, bw = Math.max(2, Math.min(14, step / 3)), y = v => 12 + (H - 12 - B) * (1 - v / max);
+  let g = `<svg class="chart" viewBox="0 0 ${W} ${H}">`;
+  for(let i = 0; i <= 4; i++){ const v = max * i / 4; g += `<line x1="${L}" x2="${W - 6}" y1="${y(v)}" y2="${y(v)}" stroke="#efe1c2"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#8a6c44">$${fmt(+v.toFixed(2))}</text>`; }
+  rows.forEach((r, i) => { const x = L + step * i + step / 2, out = r.payouts + r.gas_usd;
+    g += `<rect x="${x - bw - 1}" y="${y(r.deposits)}" width="${bw}" height="${H - B - y(r.deposits)}" fill="#5aa53a" rx="2"><title>${r.day}: in $${r.deposits}</title></rect><rect x="${x + 1}" y="${y(out)}" width="${bw}" height="${H - B - y(out)}" fill="#e0663f" rx="2"><title>${r.day}: out $${fmt(out)}</title></rect>`;
+    if(i % Math.ceil(rows.length / 10) === 0) g += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#8a6c44">${r.day.slice(5)}</text>`; });
+  g += `<rect x="${W - 210}" y="0" width="10" height="10" fill="#5aa53a"/><text x="${W - 195}" y="9" font-size="11.5">Money in</text><rect x="${W - 120}" y="0" width="10" height="10" fill="#e0663f"/><text x="${W - 105}" y="9" font-size="11.5">Money out</text></svg>`;
+  m.innerHTML = `<div class="top"><h1>Finance</h1><div class="tabs" style="margin:0">${[7, 30, 90, 365].map(x => `<button data-d="${x}" class="${x === days ? "on" : ""}">${x} days</button>`).join("")}</div></div>
+    <div class="cards">
+      ${card("Money in (deposits)", "$" + fmt(t.deposits), "last " + days + " days")}
+      ${card("Paid out (withdrawals)", "$" + fmt(t.payouts), "fees kept $" + fmt(t.fees))}
+      ${card("Gas spent", "$" + fmt(t.gasUsd), "BNB at $" + fmt(d.bnbUsd))}
+      ${card("Net", "$" + fmt(t.net), "in − paid out − gas", t.net < 0 ? "color:var(--red)" : "color:var(--green)")}
+      ${card("Shop sales", "$" + fmt(t.sales), "packs, offers, pass (from wallets)")}
+    </div>
+    <div class="cards">
+      ${card("Still in player wallets", "$" + fmt(n.walletHeld), "deposited, not spent yet")}
+      ${card("VP held by players", fmt(n.vpOutstanding) + " VP", "≈ $" + fmt(n.vpLiabilityUsd) + " if all cashed out")}
+      ${card("Waiting payouts", "$" + fmt(n.pendingPayouts), "asked, not sent yet")}
+    </div>
+    <div class="panel"><h2>Money in and out per day</h2>${g}</div>
+    <div class="panel"><h2>Day by day</h2><table><tr><th>Day</th><th>Deposits</th><th>Shop sales</th><th>Paid out</th><th>Fees</th><th>Gas</th><th>Net</th></tr>
+      ${rows.slice().reverse().filter(r => r.deposits || r.sales || r.payouts).map(r => { const net = r.deposits - r.payouts - r.gas_usd; return `<tr><td>${r.day}</td><td>$${fmt(r.deposits)}</td><td>$${fmt(r.sales)}</td><td>$${fmt(r.payouts)}</td><td>$${fmt(r.fees)}</td><td>$${fmt(r.gas_usd)}</td><td style="color:${net < 0 ? "var(--red)" : "var(--green)"}"><b>$${fmt(net)}</b></td></tr>`; }).join("") || `<tr><td colspan="7" class="muted">No money moved in this period.</td></tr>`}</table></div>`;
+  m.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { SUB.fin = +b.dataset.d; show(); });
+}
+
+/* ---------- mela & events ---------- */
+const STATN = {harvest:"Crops harvested", animal:"Animal products", orders:"Orders delivered", made:"Factory goods", fish:"Fish caught", fruit:"Fruit picked"};
+async function mela(m){
+  const rows = await api("GET", "/api/admin/events"), own = ME.role === "owner";
+  const local = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16); };
+  const now = new Date(), nextFri = new Date(now); nextFri.setDate(now.getDate() + ((5 - now.getDay() + 7) % 7 || 7)); nextFri.setHours(20, 0, 0, 0);
+  m.innerHTML = `<div class="top"><h1>Mela & events</h1></div>
+    <p class="muted">A mela counts what players do on their farm during the event (for example crops harvested). When it ends, prizes in VP go out by rank automatically. Players see it in Wallet → Earn.</p>
+    ${own ? `<div class="panel"><h2>New mela</h2><div class="grid2">
+      <div><label>Name</label><input id="en" value="Friday mela"></div>
+      <div><label>What counts</label><select id="es">${Object.entries(STATN).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></div>
+      <div><label>Starts</label><input id="e1" type="datetime-local" value="${local(nextFri)}"></div>
+      <div><label>Ends</label><input id="e2" type="datetime-local" value="${local(new Date(nextFri.getTime() + 3 * 3600e3))}"></div>
+      <div><label>1st place VP</label><input id="r1" type="number" value="500"></div><div><label>2nd–3rd VP</label><input id="r2" type="number" value="250"></div>
+      <div><label>4th–10th VP</label><input id="r3" type="number" value="100"></div><div><label>Everyone else in the top %</label><div class="row"><input id="tp" type="number" value="30" title="%"><input id="tv" type="number" value="20" title="VP"></div></div>
+      </div><label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:12px"><input type="checkbox" id="erep" checked style="width:auto"> Repeat every week</label>
+      <div class="err" id="eerr"></div><button class="pri" id="ego" style="margin-top:8px">Create mela</button></div>` : ""}
+    <div class="panel">${rows.length ? `<table><tr><th>Name</th><th>Counts</th><th>When</th><th>Players</th><th>Status</th><th></th></tr>${rows.map(e => `<tr><td><b>${esc(e.name)}</b>${e.repeat_weekly ? ` <span class="pill b">weekly</span>` : ""}<div class="muted">${(e.rewards || []).map(r => "#" + r.from + (r.to > r.from ? "-" + r.to : "") + ": " + r.vp).join(" · ")}${e.top_pct ? " · top " + e.top_pct + "%: " + e.pct_vp : ""} VP</div></td>
+      <td>${STATN[e.stat] || e.stat}</td><td>${when(e.starts_at)}<div class="muted">to ${when(e.ends_at)}</div></td><td>${e.players}</td>
+      <td><span class="pill ${e.status === "live" ? "g" : e.status === "scheduled" ? "a" : "b"}">${e.status}</span></td>
+      <td style="white-space:nowrap"><button class="sm" data-board="${e.id}">Board</button> ${own && e.status !== "done" ? `<button class="sm" data-fin="${e.id}">End now & pay</button> <button class="sm bad" data-can="${e.id}">Cancel</button>` : ""}</td></tr>`).join("")}</table>` : `<div class="empty">No melas yet.</div>`}</div>
+    <div class="panel"><h2>Give VP by hand</h2><p class="muted">For prizes outside the game. Paste player ids, separated by commas or spaces. Not counted in the daily limit.</p>
+      <label>Player ids</label><textarea id="eids" placeholder="12, 45, 78"></textarea>
+      <div class="row"><div><label>VP each</label><input id="eamt" type="number" min="1" value="100"></div><div><label>Reason</label><input id="enote" placeholder="e.g. Photo contest winner"></div></div>
+      <div class="err" id="verr"></div><button class="pri" id="vgo" style="margin-top:8px">Give VP</button></div>`;
+  if($("#ego")) $("#ego").onclick = async () => {
+    const rw = [[1, 1, +$("#r1").value], [2, 3, +$("#r2").value], [4, 10, +$("#r3").value]].filter(r => r[2] > 0).map(([from, to, vp]) => ({from, to, vp}));
+    try{ await api("POST", "/api/admin/events", {name: $("#en").value, stat: $("#es").value, starts: new Date($("#e1").value).toISOString(), ends: new Date($("#e2").value).toISOString(), rewards: rw, topPct: +$("#tp").value, pctVp: +$("#tv").value, repeat: $("#erep").checked}); toast("Mela created"); show(); }
+    catch(e){ $("#eerr").textContent = e.message; }
+  };
+  m.querySelectorAll("[data-fin]").forEach(b => b.onclick = async () => { if(!confirm("End this mela now and pay the prizes?")) return; await api("POST", `/api/admin/events/${b.dataset.fin}/finish`); toast("Ended and paid"); show(); });
+  m.querySelectorAll("[data-can]").forEach(b => b.onclick = async () => { if(!confirm("Cancel this mela? No prizes are paid.")) return; await api("POST", `/api/admin/events/${b.dataset.can}/cancel`); toast("Cancelled"); show(); });
+  m.querySelectorAll("[data-board]").forEach(b => b.onclick = async () => { const r = await api("GET", `/api/admin/events/${b.dataset.board}/board`);
+    modal(`<h2>Board</h2>${r.length ? `<table><tr><th>Rank</th><th>Player</th><th>Score</th><th>Prize</th></tr>${r.map((x, i) => `<tr><td>${x.rank || i + 1}</td><td>${esc(x.name)}<div class="muted">${esc(x.email)}</div></td><td>${x.score}</td><td>${x.reward != null ? x.reward + " VP" : "—"}</td></tr>`).join("")}</table>` : `<div class="empty">No scores yet.</div>`}<div class="acts"><button onclick="closeModal()">Close</button></div>`, true); });
+  $("#vgo").onclick = async () => { try{ const r = await api("POST", "/api/admin/vp-event", {ids: $("#eids").value, amount: +$("#eamt").value, note: $("#enote").value}); toast("Given to " + r.given + " players"); $("#eids").value = ""; }catch(e){ $("#verr").textContent = e.message; } };
+}
+
+/* ---------- offers & promo codes ---------- */
+async function shop(m){
+  const [offers, promos] = await Promise.all([api("GET", "/api/admin/offers"), api("GET", "/api/admin/promos")]), own = ME.role === "owner";
+  const local = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16); };
+  m.innerHTML = `<div class="top"><h1>Offers & codes</h1></div>
+    ${own ? `<div class="panel"><h2>New special offer</h2><p class="muted">Shows at the top of Wallet → Shop with a countdown. Paid from the player's wallet balance.</p><div class="grid2">
+      <div><label>Title</label><input id="ot" value="Weekend farmer pack"></div><div><label>Small line (optional)</label><input id="on" placeholder="e.g. 3x more coins than usual"></div>
+      <div><label>Price (USD)</label><input id="ou" type="number" step="0.01" value="1.99"></div><div><label>Price B for an A/B test (optional)</label><input id="oub" type="number" step="0.01" placeholder="e.g. 2.99"></div><div><label>Coins</label><input id="oc" type="number" value="5000"></div>
+      <div><label>Gems</label><input id="og" type="number" value="10"></div><div><label>Times each player can buy</label><input id="op" type="number" value="1"></div>
+      <div><label>Ends</label><input id="oe" type="datetime-local" value="${local(Date.now() + 2 * 864e5)}"></div></div>
+      <div class="err" id="oerr"></div><button class="pri" id="ogo" style="margin-top:8px">Create offer</button></div>` : ""}
+    <div class="panel"><h2>Offers</h2>${offers.length ? `<table><tr><th>Offer</th><th>Price</th><th>Gives</th><th>Ends</th><th>Sold</th><th></th></tr>${offers.map(o => `<tr><td><b>${esc(o.title)}</b><div class="muted">${esc(o.note || "")}</div></td><td>$${fmt(o.usd)}${o.usd_b != null ? `<div class="muted">B: $${fmt(o.usd_b)}</div>` : ""}</td><td>${fmt(o.coins)} coins${o.gems ? " · " + o.gems + " gems" : ""}</td>
+      <td>${when(o.ends_at)}${new Date(o.ends_at) < new Date() ? ` <span class="pill a">ended</span>` : ""}</td><td>${o.sold} · $${fmt(o.revenue)}${o.usd_b != null && o.ab ? `<div class="abx">${["A","B"].map(k => { const x = o.ab[k] || {}; return `<span><b>${k}</b> ${x.buys}/${x.views} · ${x.views ? Math.round(x.buys / x.views * 1000) / 10 : 0}% · $${fmt(+x.revenue)}</span>`; }).join("")}</div>` : ""}</td><td>${own ? `<button class="sm" data-ot="${o.id}">${o.active ? "Stop" : "Start"}</button>` : ""}</td></tr>`).join("")}</table>` : `<div class="empty">No offers yet.</div>`}</div>
+    ${own ? `<div class="panel"><h2>New promo code</h2><p class="muted">Players type it in Wallet → Earn → Promo code. Leave the code empty for a random one.</p><div class="grid2">
+      <div><label>Code</label><input id="pc" placeholder="e.g. WELCOME" style="text-transform:uppercase"></div><div><label>Coins</label><input id="pco" type="number" value="500"></div>
+      <div><label>Gems</label><input id="pg" type="number" value="2"></div><div><label>VP (careful: VP is money)</label><input id="pv" type="number" value="0"></div>
+      <div><label>How many players can use it</label><input id="pm" type="number" value="100"></div><div><label>From level</label><input id="pl" type="number" value="1"></div>
+      <div><label>Expires (optional)</label><input id="px" type="datetime-local"></div></div>
+      <div class="err" id="perr"></div><button class="pri" id="pgo" style="margin-top:8px">Create code</button></div>` : ""}
+    <div class="panel"><h2>Promo codes</h2>${promos.length ? `<table><tr><th>Code</th><th>Gives</th><th>Used</th><th>Expires</th><th></th></tr>${promos.map(p => `<tr><td class="mono"><b>${esc(p.code)}</b></td><td>${[p.coins ? fmt(p.coins) + " coins" : "", p.gems ? p.gems + " gems" : "", p.vp ? p.vp + " VP" : ""].filter(Boolean).join(" · ")}${p.min_level > 1 ? `<div class="muted">from level ${p.min_level}</div>` : ""}</td>
+      <td>${p.used} / ${p.max_uses}</td><td>${p.expires_at ? when(p.expires_at) : "never"}</td><td>${p.active ? `<span class="pill g">on</span>` : `<span class="pill a">off</span>`} ${own ? `<button class="sm" data-pt="${esc(p.code)}">${p.active ? "Turn off" : "Turn on"}</button>` : ""}</td></tr>`).join("")}</table>` : `<div class="empty">No codes yet.</div>`}</div>`;
+  if($("#ogo")) $("#ogo").onclick = async () => { try{ await api("POST", "/api/admin/offers", {title: $("#ot").value, note: $("#on").value, usd: +$("#ou").value, usdB: +$("#oub").value || null, coins: +$("#oc").value, gems: +$("#og").value, perUser: +$("#op").value, ends: new Date($("#oe").value).toISOString()}); toast("Offer created"); show(); }catch(e){ $("#oerr").textContent = e.message; } };
+  if($("#pgo")) $("#pgo").onclick = async () => { try{ const r = await api("POST", "/api/admin/promos", {code: $("#pc").value, coins: +$("#pco").value, gems: +$("#pg").value, vp: +$("#pv").value, maxUses: +$("#pm").value, minLevel: +$("#pl").value, expires: $("#px").value ? new Date($("#px").value).toISOString() : null}); toast("Code " + r.code + " created"); show(); }catch(e){ $("#perr").textContent = e.message; } };
+  m.querySelectorAll("[data-ot]").forEach(b => b.onclick = async () => { await api("POST", `/api/admin/offers/${b.dataset.ot}/toggle`); show(); });
+  m.querySelectorAll("[data-pt]").forEach(b => b.onclick = async () => { await api("POST", `/api/admin/promos/${encodeURIComponent(b.dataset.pt)}/toggle`); show(); });
+}
+
+/* ---------- support tickets ---------- */
+async function tickets(m){
+  const st = SUB.tk || "open", rows = await api("GET", "/api/admin/tickets?status=" + st);
+  m.innerHTML = `<div class="top"><h1>Support</h1></div><div class="tabs">${["open","answered","closed"].map(s => `<button data-t="${s}" class="${s === st ? "on" : ""}">${s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</div>
+    <div class="panel">${rows.length ? `<table><tr><th>#</th><th>Player</th><th>Question</th><th>Last change</th></tr>${rows.map(t => `<tr class="click" data-id="${t.id}"><td>${t.id}</td><td>${esc(t.name)}<div class="muted">${esc(t.email)}</div></td><td><b>${esc(t.subject)}</b><div class="muted">${esc((t.last || "").slice(0, 90))}</div></td><td>${ago(t.updated_at)}</td></tr>`).join("")}</table>` : `<div class="empty">Nothing here.</div>`}</div>`;
+  m.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { SUB.tk = b.dataset.t; show(); });
+  m.querySelectorAll("tr[data-id]").forEach(tr => tr.onclick = () => ticketModal(+tr.dataset.id));
+}
+async function ticketModal(id){
+  const d = await api("GET", "/api/admin/tickets/" + id), t = d.ticket;
+  modal(`<div class="top"><div><h2 style="margin:0">${esc(t.subject)}</h2><div class="muted">#${t.id} · <a href="#" id="tku">${esc(t.name)}</a> · ${esc(t.email)} · ${t.status}</div></div><button onclick="closeModal()">Close</button></div>
+    <div style="display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow:auto;margin:10px 0">${d.msgs.map(x => `<div style="align-self:${x.from_admin ? "flex-end" : "flex-start"};max-width:80%;background:${x.from_admin ? "#e4efd9" : "#fff"};border:1px solid var(--line);border-radius:12px;padding:8px 10px">
+      <div style="white-space:pre-wrap">${esc(x.text)}</div><div class="muted" style="font-size:11.5px">${x.from_admin ? "Support (" + esc(x.admin_name || "") + ")" : "Player"} · ${when(x.at)}</div></div>`).join("")}</div>
+    <textarea id="trep" placeholder="Write the answer the player will see"></textarea><div class="err" id="terr"></div>
+    <div class="acts"><button id="tclose">Close question</button><button class="pri" id="tsend">Send answer</button></div>`, true);
+  $("#tku").onclick = e => { e.preventDefault(); userModal(t.user_id); };
+  $("#tsend").onclick = async () => { try{ await api("POST", "/api/admin/tickets/" + id, {text: $("#trep").value}); toast("Sent"); ticketModal(id); show(); }catch(e){ $("#terr").textContent = e.message; } };
+  $("#tclose").onclick = async () => { try{ await api("POST", "/api/admin/tickets/" + id, {text: $("#trep").value, close: true}); toast("Closed"); closeModal(); show(); }catch(e){ $("#terr").textContent = e.message; } };
+}
+
+/* ---------- admins & my security ---------- */
+async function team(m){
+  const meNow = await api("GET", "/api/admin/me"), own = meNow.role === "owner", list = own ? await api("GET", "/api/admin/admins") : [];
+  m.innerHTML = `<div class="top"><h1>Team & security</h1></div>
+    <div class="panel"><h2>My account</h2><p>${esc(meNow.username)} · <span class="pill b">${meNow.role}</span> · two-step sign-in: ${meNow.has2fa ? `<span class="pill g">on</span>` : `<span class="pill r">off</span>`}</p>
+      ${meNow.has2fa ? `<div class="row" style="align-items:flex-end"><div style="flex:0 0 200px"><label>Code from your app, to turn it off</label><input id="f2off" inputmode="numeric" maxlength="6"></div><button id="f2offgo" style="flex:0 0 auto">Turn off</button></div>`
+        : `<p class="muted">With two-step sign-in, signing in also needs a 6-digit code from Google Authenticator (or any authenticator app) on your phone. Strongly advised: this panel can send money.</p><button class="pri" id="f2on">Turn on two-step sign-in</button><div id="f2box"></div>`}</div>
+    ${own ? `<div class="panel"><h2>Team</h2><p class="muted"><b>Owner</b>: everything, the only one who can send payouts and change settings. <b>Finance</b>: deposits, withdrawals (check, reject, reset), finance. <b>Support</b>: players, cheat flags, tickets, announcements.</p>
+      <table><tr><th>Name</th><th>Role</th><th>Two-step</th><th>Last sign-in</th><th></th></tr>${list.map(a => `<tr><td><b>${esc(a.username)}</b>${a.disabled ? ` <span class="pill r">off</span>` : ""}</td><td>${a.role}</td><td>${a.has2fa ? "on" : "off"}</td><td>${a.last_login ? when(a.last_login) : "never"}</td>
+        <td style="white-space:nowrap">${a.role === "owner" ? "" : `<button class="sm" data-a="${a.id}" data-x="${a.disabled ? "enable" : "disable"}">${a.disabled ? "Turn on" : "Turn off"}</button> ${a.has2fa ? `<button class="sm" data-a="${a.id}" data-x="reset2fa">Reset two-step</button>` : ""} <button class="sm" data-a="${a.id}" data-x="role" data-r="${a.role === "finance" ? "support" : "finance"}">Make ${a.role === "finance" ? "support" : "finance"}</button>`}</td></tr>`).join("")}</table>
+      <h3>Add a team member</h3><div class="row"><div><label>Name</label><input id="an"></div><div><label>Password (10+)</label><input id="ap" type="password"></div><div style="flex:0 0 160px"><label>Role</label><select id="ar"><option>support</option><option>finance</option></select></div><button class="pri" id="ago2" style="flex:0 0 auto">Add</button></div><div class="err" id="aerr2"></div></div>` : ""}`;
+  if($("#f2on")) $("#f2on").onclick = async () => {
+    const r = await api("POST", "/api/admin/2fa/setup");
+    $("#f2box").innerHTML = `<div class="row" style="margin-top:12px;align-items:center"><div style="flex:0 0 200px" id="qrbox"></div><div><p>1. Open Google Authenticator and scan this code, or type the key:</p><p class="mono">${esc(r.secret)}</p><label>2. Enter the 6-digit code it shows</label><input id="f2code" inputmode="numeric" maxlength="6" style="max-width:200px"><div class="err" id="f2err"></div><button class="pri" id="f2go" style="margin-top:8px">Turn on</button></div></div>`;
+    const s = document.createElement("script"); s.src = "/qrcode.js"; s.onload = () => { const q = qrcode(0, "M"); q.addData(r.uri); q.make(); $("#qrbox").innerHTML = q.createSvgTag({cellSize: 4, margin: 2}); }; document.head.appendChild(s);
+    $("#f2go").onclick = async () => { try{ const x = await api("POST", "/api/admin/2fa/enable", {code: $("#f2code").value}); TOKEN = x.token; sessionStorage.setItem("sv-admin", TOKEN); toast("Two-step sign-in is on"); show(); }catch(e){ $("#f2err").textContent = e.message; } };
+  };
+  if($("#f2offgo")) $("#f2offgo").onclick = async () => { try{ const x = await api("POST", "/api/admin/2fa/disable", {code: $("#f2off").value}); TOKEN = x.token; sessionStorage.setItem("sv-admin", TOKEN); toast("Two-step sign-in is off"); show(); }catch(e){ toast(e.message); } };
+  m.querySelectorAll("[data-a]").forEach(b => b.onclick = async () => { try{ await api("POST", "/api/admin/admins/" + b.dataset.a, {action: b.dataset.x, role: b.dataset.r}); toast("Saved"); show(); }catch(e){ toast(e.message); } });
+  if($("#ago2")) $("#ago2").onclick = async () => { try{ await api("POST", "/api/admin/admins", {username: $("#an").value, password: $("#ap").value, role: $("#ar").value}); toast("Added"); show(); }catch(e){ $("#aerr2").textContent = e.message; } };
+}
+
+
+/* ---------- shell ---------- */
+const NAV_ALL = [["dash","Dashboard",3],["analytics","Player analytics",2],["sim","Economy simulator",2],["calendar","Calendar",1],["finance","Finance",2],["withdraw","Withdrawals",2],["deposit","Deposits & shop",2],["engine","Payment setup",2],["users","Players",1],["flags","Cheat flags",1],["linked","Multi-accounts",1],
+  ["tickets","Support",1],["village","Village & weather",1],["mela","Mela & events",2],["shop","Offers & codes",2],["settings","Economy & game",2],["ann","Announcements & push",1],["team","Team & security",1],["logs","Admin log",2]];
+let ME = {role: "owner"};
+const NICON = {dash:"🏡", analytics:"📈", sim:"🧮", calendar:"📅", finance:"💰", withdraw:"💸", deposit:"🪙", engine:"⚙️", users:"🧑‍🌾", flags:"🚩", linked:"📱", tickets:"💬", village:"🏘️", mela:"🎪", shop:"🎁", settings:"🌾", ann:"📣", team:"🔐", logs:"📜"};
+const NAV = NAV_ALL;   // filtered by role in render()
+async function render(){
+  if(!TOKEN) return loginView();
+  try{ ME = await api("GET", "/api/admin/me"); }catch(e){ return; }
+  const lvl = {owner: 3, finance: 2, support: 1}[ME.role] || 1, nav = NAV_ALL.filter(x => lvl >= (x[2] === 3 ? 1 : x[2]) && !(ME.role === "support" && x[2] >= 2));
+  if(!nav.some(x => x[0] === VIEW)) VIEW = "dash";
+  $("#app").innerHTML = `<div class="wrap"><nav><div class="brand"><b>Sunny Valley</b><small>🧑‍🌾 ${esc(ME.username)} · ${ME.role}</small><div id="livedot">● Live</div><div class="langsw" data-noi18n><button class="${AL.lang === "en" ? "on" : ""}" onclick="setAdminLang('en')">🇬🇧 EN</button><button class="${AL.lang === "it" ? "on" : ""}" onclick="setAdminLang('it')">🇮🇹 IT</button></div></div>
+    ${nav.map(([k, n]) => `<a href="#${k}" data-v="${k}" class="${VIEW === k ? "on" : ""}" title="${n}"><span class="ni">${NICON[k] || "•"}</span><span class="nt">${n}</span><span class="badge" id="b-${k}" style="display:none"></span></a>`).join("")}
+    <button class="out" id="out">Sign out</button></nav><main id="main"><div class="muted">Loading…</div></main></div>`;
+  $("#out").onclick = () => { TOKEN = ""; sessionStorage.removeItem("sv-admin"); if(LIVE.es){ LIVE.es.close(); LIVE.es = null; } render(); };
+  liveStart();
+  document.querySelectorAll("nav a").forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.v); });
+  badges(); show();
+}
+function go(v){ VIEW = v; location.hash = v; document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.v === v)); show(); }
+async function badges(){
+  try{ const s = await api("GET", "/api/admin/stats"); CACHE.stats = s;
+    const set = (k, n) => { const b = $("#b-" + k); if(b){ b.textContent = n; b.style.display = n ? "" : "none"; } };
+    set("withdraw", s.withdrawPending.n); set("flags", s.flagged);
+    api("GET", "/api/admin/tickets?status=open").then(t => set("tickets", t.length)).catch(() => {});
+  }catch(e){}
+}
+async function show(){
+  const m = $("#main"); if(!m) return;
+  try{ await ({dash, analytics, sim, calendar, finance, withdraw, deposit, engine, users, flags, linked, tickets, village, mela, shop, settings, ann, team, logs})[VIEW](m); }
+  catch(e){ if(e.message !== "Signed out") m.innerHTML = `<div class="panel err">${esc(e.message)}</div>`; }
+}
+
+/* ---------- dashboard ---------- */
+async function dash(m){
+  const s = await api("GET", "/api/admin/stats"); CACHE.stats = s;
+  const card = (k, v, sub) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div>${sub ? `<div class="s">${sub}</div>` : ""}</div>`;
+  const rate = CACHE.set ? CACHE.set.vp_per_1000_usdt : null;
+  m.innerHTML = `<div class="top"><h1>Dashboard</h1><button id="rf">Refresh</button></div>
+    <div class="cards">
+      ${card("Players", fmt(s.users), s.newToday + " new today · " + s.banned + " banned")}
+      ${card("Active, last 24 h", fmt(s.active24h))}
+      ${card("Waiting withdrawals", s.withdrawPending.n, fmt(s.withdrawPending.usdt) + " USDT")}
+      ${card("Deposits, last 30 days", "$" + fmt(s.depositPaid30.usdt), s.depositPaid30.n + " payments · today $" + fmt(s.depositPaidToday.usdt))}
+      ${card("Coin shop, last 30 days", "$" + fmt(s.shop30.usd), s.shop30.n + " packs sold")}
+      ${card("Money in player wallets", "$" + fmt(s.walletHeld), "not spent yet")}
+      ${card("Paid out, last 30 days", fmt(s.withdrawPaid30.usdt) + " USDT", s.withdrawPaid30.n + " withdrawals")}
+      ${card("VP held by players", fmt(s.vpOutstanding), rate != null ? "≈ " + fmt(s.vpOutstanding * rate / 1000) + " USDT if all cashed out" : "")}
+      ${card("VP earned today", fmt(s.vpToday))}
+      ${card("Flagged players", s.flagged, "<a href='#flags' onclick='go(\"flags\");return false'>Review</a>")}
+    </div>
+    <div class="panel"><h2>Money in and out, last 14 days (USDT)</h2>${moneyChart(s.daily)}</div>
+    <div class="panel"><h2>Sign-ups, last 14 days</h2>${countChart(s.daily)}</div>`;
+  m.querySelector(".cards").insertAdjacentHTML("afterend", `<div class="panel livep"><h2>🌿 Live on the farm <span class="muted" style="font:600 12.5px Nunito">new sign-ups, money and flags appear here as they happen</span></h2><div id="livefeed"></div></div>`);
+  liveDraw(); liveLoad();
+  $("#rf").onclick = () => { badges(); show(); };
+  if(!CACHE.set) api("GET", "/api/admin/settings").then(j => { CACHE.set = j.settings; }).catch(() => {});
+}
+function moneyChart(rows){
+  const W = 760, H = 220, L = 44, B = 28, T = 16, max = Math.max(1, ...rows.map(r => Math.max(r.deposits, r.payouts)));
+  const step = (W - L - 10) / rows.length, bw = Math.min(16, step / 3), y = v => T + (H - T - B) * (1 - v / max);
+  let g = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Deposits and payouts per day">`;
+  for(let i = 0; i <= 4; i++){ const v = max * i / 4; g += `<line x1="${L}" x2="${W - 6}" y1="${y(v)}" y2="${y(v)}" stroke="#efe1c2"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#8a6c44">${fmt(+v.toFixed(2))}</text>`; }
+  rows.forEach((r, i) => { const x = L + step * i + step / 2;
+    g += `<rect x="${x - bw - 1}" y="${y(r.deposits)}" width="${bw}" height="${H - B - y(r.deposits)}" fill="#5aa53a" rx="2"><title>${r.day}: ${r.deposits} USDT in</title></rect>`;
+    g += `<rect x="${x + 1}" y="${y(r.payouts)}" width="${bw}" height="${H - B - y(r.payouts)}" fill="#d9a93c" rx="2"><title>${r.day}: ${r.payouts} USDT out</title></rect>`;
+    if(i % 2 === 0) g += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#8a6c44">${r.day.slice(5)}</text>`; });
+  g += `<rect x="${W - 200}" y="2" width="10" height="10" fill="#5aa53a"/><text x="${W - 185}" y="11" font-size="11.5" fill="#2f2a22">Deposits</text><rect x="${W - 115}" y="2" width="10" height="10" fill="#d9a93c"/><text x="${W - 100}" y="11" font-size="11.5" fill="#2f2a22">Payouts</text>`;
+  return g + "</svg>";
+}
+function countChart(rows){
+  const W = 760, H = 160, L = 44, B = 28, T = 10, max = Math.max(1, ...rows.map(r => r.signups));
+  const step = (W - L - 10) / rows.length, y = v => T + (H - T - B) * (1 - v / max);
+  let g = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sign-ups per day">`;
+  for(let i = 0; i <= 2; i++){ const v = Math.round(max * i / 2); g += `<line x1="${L}" x2="${W - 6}" y1="${y(v)}" y2="${y(v)}" stroke="#efe1c2"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#8a6c44">${v}</text>`; }
+  rows.forEach((r, i) => { const x = L + step * i + step / 2;
+    g += `<rect x="${x - 8}" y="${y(r.signups)}" width="16" height="${H - B - y(r.signups)}" fill="#2f6690" rx="2"><title>${r.day}: ${r.signups}</title></rect>`;
+    if(i % 2 === 0) g += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#8a6c44">${r.day.slice(5)}</text>`; });
+  return g + "</svg>";
+}
+
+/* ---------- withdrawals (semi-automatic) ---------- */
+const WST = {pending:["a","Waiting"], processing:["b","Sending"], approved:["b","Approved, send by hand"], paid:["g","Paid"], rejected:["r","Rejected"]};
+async function withdraw(m){
+  const st = SUB.withdraw || "pending";
+  const [d, wal] = await Promise.all([api("GET", "/api/admin/withdrawals?status=" + st), api("GET", "/api/admin/withdrawal-wallet").catch(e => ({error: e.message}))]);
+  const rows = d.rows, k = d.kpi, sel = new Set();
+  const card = (t, v, s) => `<div class="card"><div class="k">${t}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ""}</div>`;
+  m.innerHTML = `<div class="top"><h1>Withdrawals</h1><div class="row" style="flex:0 0 auto;gap:8px"><button id="csv">Export CSV</button><button id="rf">Refresh</button></div></div>
+    <div class="cards">
+      ${card("Paid, last 30 days", fmt(k.paid30) + " USDT", k.paid30n + " payouts · fees " + fmt(k.fees30) + " · gas " + fmt(k.gas30) + " BNB")}
+      ${card("Waiting", k.pending, fmt(k.pending_usdt) + " USDT to send")}
+      ${card("Approved, send by hand", k.approved, "manual mode")}
+      ${card("Sending / stuck", k.processing, k.processing ? "<span style='color:var(--red)'>check on BscScan</span>" : "")}
+      ${card("Rejected, last 30 days", k.rejected30)}
+    </div>
+    <div class="panel"><h2>Withdrawal wallet</h2>${wal.configured ? `
+      <div class="row" style="align-items:center">
+        <div><div class="muted">Address (send USDT and a little BNB here)</div><div class="mono">${esc(wal.address)}</div></div>
+        <div style="flex:0 0 160px"><div class="muted">USDT</div><b style="font-size:20px">${wal.usdt != null ? fmt(wal.usdt) : "?"}</b> ${wal.lowUsdt ? `<span class="pill r">low</span>` : `<span class="pill g">ok</span>`}</div>
+        <div style="flex:0 0 160px"><div class="muted">BNB for gas</div><b style="font-size:20px">${wal.bnb != null ? fmt(wal.bnb) : "?"}</b> ${wal.lowGas ? `<span class="pill r">low gas</span>` : `<span class="pill g">ok</span>`}</div>
+      </div>${wal.error ? `<p class="err">${esc(wal.error)}</p>` : ""}
+      <p class="muted">Approve sends the USDT from this wallet straight away. ${wal.lowUsdt ? `<b style="color:var(--red)">It holds less than the ${fmt(wal.pending)} USDT waiting, or less than the alert level.</b>` : ""}</p>`
+      : `<p><span class="pill a">Manual mode</span> ${esc(wal.error || "")}</p><p class="muted">Approve marks a withdrawal approved; you send the USDT yourself and then press Mark paid with the hash. Set WITHDRAWAL_WALLET_PRIVATE_KEY on the server to send automatically.</p>`}</div>
+    <div class="tabs">${["pending","processing","approved","paid","rejected","all"].map(s => `<button data-t="${s}" class="${s === st ? "on" : ""}">${s === "processing" ? "Sending / stuck" : s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</div>
+    ${st === "pending" && rows.length ? `<div class="row" style="margin-bottom:10px;align-items:center"><label style="display:flex;gap:8px;align-items:center;margin:0;color:var(--ink);flex:0 0 auto"><input type="checkbox" id="all" style="width:auto"> Select all</label><button class="pri" id="bulk" style="flex:0 0 auto">Approve selected</button><span class="muted" id="bulkinfo"></span></div>` : ""}
+    <div class="panel">${rows.length ? `<table><tr>${st === "pending" ? "<th></th>" : ""}<th>#</th><th>Player</th><th>Amount</th><th>To address (BEP20)</th><th>Asked</th><th>Status</th><th></th></tr>
+    ${rows.map(w => `<tr>${st === "pending" ? `<td><input type="checkbox" data-sel="${w.id}" style="width:auto"></td>` : ""}<td>${w.id}</td>
+      <td><a href="#" data-u="${w.user_id}">${esc(w.name)}</a><div class="muted">${esc(w.email)} · lvl ${w.level || "?"}</div>
+        ${w.flags ? `<span class="pill r">${w.flags} flags</span> ` : ""}${w.addr_users > 1 ? `<span class="pill r">address used by ${w.addr_users} players</span>` : ""}${w.linked ? ` <span class="pill r">${w.linked} other farm${w.linked > 1 ? "s" : ""} on this phone</span>` : ""}
+        ${w.hold ? ` <span class="pill r">⛔ on hold · risk ${w.risk}</span>` : w.risk != null ? ` <span class="pill ${w.risk >= 30 ? "a" : "g"}">risk ${w.risk}</span>` : ""}</td>
+      <td><b>${fmt(w.net)} USDT</b><div class="muted">${fmt(w.usdt)} − fee ${fmt(w.fee)} · ${fmt(w.vp)} VP</div></td>
+      <td>${addrLink("BEP20", w.address)}</td>
+      <td>${when(w.created_at)}</td>
+      <td><span class="pill ${(WST[w.status] || ["a"])[0]}">${(WST[w.status] || [0, w.status])[1]}</span>${w.auto_sent ? ` <span class="pill g">auto</span>` : ""}
+        ${w.txid ? `<div>${txLink("BEP20", w.txid)}</div>` : ""}${w.unconfirmed_tx ? `<div class="err">Unconfirmed: ${txLink("BEP20", w.unconfirmed_tx)}</div>` : ""}
+        ${w.error ? `<div class="err" style="max-width:260px">${esc(w.error)}</div>` : ""}${w.admin_note ? `<div class="muted">${esc(w.admin_note)}</div>` : ""}</td>
+      <td style="white-space:nowrap">${w.status === "pending" ? `<button class="pri sm" data-ok="${w.id}">${d.auto ? "Approve & send" : "Approve"}</button> <button class="sm" data-rej="${w.id}">Reject</button>`
+        : w.status === "approved" ? `<button class="pri sm" data-paid="${w.id}">Mark paid</button>`
+        : w.status === "processing" ? `<button class="pri sm" data-paid="${w.id}">Mark paid</button> <button class="sm bad" data-reset="${w.id}">Force reset</button>` : ""}</td></tr>`).join("")}</table>` : `<div class="empty">Nothing here.</div>`}</div>
+    <div class="panel"><h2>Check against the blockchain</h2><p class="muted">Lists every USDT that left the withdrawal wallet and has no paid withdrawal in the records. A clean result means every payout is accounted for.</p>
+      <div class="row" style="align-items:flex-end"><div style="flex:0 0 160px"><label>Days to check</label><input id="rdays" type="number" min="1" max="180" value="30"></div><button id="rgo" style="flex:0 0 auto">Start check</button></div><div id="rout" style="margin-top:12px"></div></div>`;
+  $("#rf").onclick = () => { badges(); show(); };
+  $("#csv").onclick = async () => { const r = await fetch("/api/admin/withdrawals/export", {headers: {authorization: "Bearer " + TOKEN}}); const b = await r.blob(); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "withdrawals.csv"; a.click(); };
+  m.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { SUB.withdraw = b.dataset.t; show(); });
+  m.querySelectorAll("[data-u]").forEach(a => a.onclick = e => { e.preventDefault(); userModal(+a.dataset.u); });
+  const upd = () => { const n = sel.size, sum = rows.filter(w => sel.has(w.id)).reduce((s, w) => s + Number(w.net), 0); if($("#bulkinfo")) $("#bulkinfo").textContent = n ? n + " selected · " + fmt(sum) + " USDT" : ""; };
+  m.querySelectorAll("[data-sel]").forEach(c => c.onchange = () => { c.checked ? sel.add(+c.dataset.sel) : sel.delete(+c.dataset.sel); upd(); });
+  if($("#all")) $("#all").onchange = e => { m.querySelectorAll("[data-sel]").forEach(c => { c.checked = e.target.checked; c.onchange(); }); };
+  if($("#bulk")) $("#bulk").onclick = () => {
+    if(!sel.size) return toast("Pick withdrawals first");
+    const sum = rows.filter(w => sel.has(w.id)).reduce((s, w) => s + Number(w.net), 0);
+    modal(`<h2>Approve ${sel.size} withdrawals?</h2><p>${d.auto ? `The server sends <b>${fmt(sum)} USDT</b> from the withdrawal wallet, one after another.` : "They are marked approved; you send them by hand."}</p>
+      <div class="acts"><button onclick="closeModal()">Cancel</button><button class="pri" id="bok">${d.auto ? "Approve & send" : "Approve"}</button></div><div id="bres"></div>`);
+    $("#bok").onclick = async () => { $("#bok").disabled = true; $("#bres").innerHTML = `<p class="muted">Sending… keep this open.</p>`;
+      try{ const r = await api("POST", "/api/admin/withdrawals/bulk-approve", {ids: [...sel]});
+        $("#bres").innerHTML = `<p><b>${r.paid}</b> paid · <b>${r.approved}</b> approved · <b>${r.failed}</b> failed · <b>${r.unconfirmed}</b> unconfirmed · <b>${r.skipped}</b> skipped${r.held ? " (" + r.held + " on risk hold)" : ""}</p>${r.results.filter(x => x.message).map(x => `<div class="${x.result === "failed" || x.result === "unconfirmed" ? "err" : "muted"}">#${x.id}: ${esc(x.message)}</div>`).join("")}${r.unconfirmed ? `<p class="err">Stopped at an unconfirmed send. Check it on BscScan before approving more.</p>` : ""}
+          <div class="acts"><button class="pri" onclick="closeModal();show();badges()">Done</button></div>`; }
+      catch(e){ $("#bres").innerHTML = `<p class="err">${esc(e.message)}</p>`; } };
+  };
+  m.querySelectorAll("[data-ok]").forEach(b => b.onclick = () => {
+    const w = rows.find(x => x.id === +b.dataset.ok);
+    modal(`<h2>${d.auto ? "Approve and send" : "Approve"} withdrawal #${w.id}?</h2>
+      <p>${esc(w.name)} gets <b>${fmt(w.net)} USDT</b> (BEP20) at:</p><p class="mono">${esc(w.address)}</p>
+      ${w.addr_users > 1 ? `<p class="err">This address was used by ${w.addr_users} players.</p>` : ""}${w.linked ? `<p class="err">This player has ${w.linked} other farm${w.linked > 1 ? "s" : ""} on the same phone. Check Multi-accounts first.</p>` : ""}${w.flags ? `<p class="err">This player has ${w.flags} cheat flags. <a href="#" onclick="userModal(${w.user_id});return false">Look first</a></p>` : ""}
+      ${w.risk != null ? `<div class="riskbox ${w.hold ? "hold" : ""}"><b>${w.hold ? "⛔ On hold" : "Risk"}: ${w.risk}/100</b>${(w.hold_reason || []).map(r => `<div>+${r.pts} · ${esc(r.text)}</div>`).join("") || "<div>Nothing unusual.</div>"}
+        ${w.hold ? `<button class="sm" id="relh">Release the hold</button>` : ""}</div>` : ""}
+      <p class="muted">${d.auto ? "The server sends it now from the withdrawal wallet and waits for 1 confirmation." : "Manual mode: send it yourself, then press Mark paid."}</p>
+      <div class="acts"><button onclick="closeModal()">Cancel</button><button class="pri" id="aok">${d.auto ? "Approve & send" : "Approve"}</button></div><div id="ares"></div>`);
+    if($("#relh")) $("#relh").onclick = async () => { await api("POST", `/api/admin/withdrawals/${w.id}/release`); toast("Hold released"); closeModal(); show(); };
+    $("#aok").onclick = async () => { $("#aok").disabled = true; $("#ares").innerHTML = `<p class="muted">Working…</p>`;
+      try{ const r = await api("POST", `/api/admin/withdrawals/${w.id}/approve`);
+        if(r.result === "paid"){ closeModal(); toast("Paid"); }
+        else { $("#ares").innerHTML = `<p class="${r.result === "approved" ? "muted" : "err"}">${esc(r.message || r.result)}</p>${r.txid ? `<p>${txLink("BEP20", r.txid)}</p>` : ""}<div class="acts"><button onclick="closeModal()">Close</button></div>`; }
+        badges(); show();
+      }catch(e){ $("#ares").innerHTML = `<p class="err">${esc(e.message)}</p>`; } };
+  });
+  m.querySelectorAll("[data-paid]").forEach(b => b.onclick = () => {
+    const w = rows.find(x => x.id === +b.dataset.paid);
+    modal(`<h2>Mark withdrawal #${w.id} paid</h2>${w.unconfirmed_tx ? `<p>The server sent <a target="_blank" rel="noopener" href="https://bscscan.com/tx/${esc(w.unconfirmed_tx)}">${esc(w.unconfirmed_tx.slice(0, 18))}…</a>. If BscScan shows it as successful, paste that hash.</p>` : `<p>Send <b>${fmt(w.net)} USDT</b> on BEP20 to:</p><p class="mono">${esc(w.address)}</p>`}
+      <label>Payout transaction hash</label><input id="ptx" placeholder="0x…" value="${esc(w.unconfirmed_tx || "")}"><div class="err" id="perr"></div>
+      <div class="acts"><button onclick="closeModal()">Cancel</button><button class="pri" id="pok">Mark paid</button></div>`);
+    $("#pok").onclick = async () => { try{ await api("POST", `/api/admin/withdrawals/${w.id}/paid`, {txid: $("#ptx").value.trim()}); closeModal(); toast("Marked paid"); badges(); show(); }catch(e){ $("#perr").textContent = e.message; } };
+  });
+  m.querySelectorAll("[data-reset]").forEach(b => b.onclick = () => {
+    const w = rows.find(x => x.id === +b.dataset.reset);
+    modal(`<h2>Force reset withdrawal #${w.id}?</h2><p class="err">Only do this after checking on BscScan that <b>nothing was sent</b>${w.unconfirmed_tx ? ` (<a target="_blank" rel="noopener" href="https://bscscan.com/tx/${esc(w.unconfirmed_tx)}">open the transaction</a>)` : ""}. Otherwise the player could be paid twice.</p>
+      <p class="muted">It goes back to Waiting, and you can approve it again.</p><div class="acts"><button onclick="closeModal()">Cancel</button><button class="bad" id="fok">Yes, nothing was sent</button></div><div class="err" id="ferr"></div>`);
+    $("#fok").onclick = async () => { try{ await api("POST", `/api/admin/withdrawals/${w.id}/force-reset`); closeModal(); toast("Reset"); show(); }catch(e){ $("#ferr").textContent = e.message; } };
+  });
+  m.querySelectorAll("[data-rej]").forEach(b => b.onclick = () => {
+    const w = rows.find(x => x.id === +b.dataset.rej);
+    modal(`<h2>Reject withdrawal #${w.id}</h2><label>Reason the player will see</label><input id="rnote" placeholder="e.g. Address belongs to another account">
+      <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="rref" checked style="width:auto"> Give the ${fmt(w.vp)} VP back</label><p class="muted">The player can ask again after the cooldown.</p><div class="err" id="rerr"></div>
+      <div class="acts"><button onclick="closeModal()">Cancel</button><button class="bad" id="rok">Reject</button></div>`);
+    $("#rok").onclick = async () => { try{ await api("POST", `/api/admin/withdrawals/${w.id}/reject`, {note: $("#rnote").value, refund: $("#rref").checked}); closeModal(); toast("Rejected"); badges(); show(); }catch(e){ $("#rerr").textContent = e.message; } };
+  });
+  const recon = async () => {
+    const r = await api("GET", "/api/admin/withdrawals/reconcile-status"), o = $("#rout"); if(!o) return;
+    if(r.running){ o.innerHTML = `<p class="muted">Checking the last ${r.days} days… ${r.total ? Math.round(r.done / r.total * 100) : 0}%</p>`; setTimeout(recon, 2000); return; }
+    if(!r.finishedAt){ o.innerHTML = ""; return; }
+    o.innerHTML = r.error ? `<p class="err">${esc(r.error)}</p>` : `<p>${when(r.finishedAt)} · last ${r.days} days: <b>${r.outgoing}</b> payouts left the wallet, <b>${r.matched}</b> match a paid withdrawal. ${r.unmatched.length ? `<span class="pill r">${r.unmatched.length} not matched</span>` : `<span class="pill g">all accounted for</span>`}</p>
+      ${r.unmatched.length ? `<table><tr><th>When</th><th>To</th><th>USDT</th><th>Owner</th><th>Tx</th></tr>${r.unmatched.map(x => `<tr><td>${when(x.at)}</td><td class="mono">${esc(x.to)}</td><td>${fmt(x.amount)}</td><td>${x.owner ? `<a href="#" onclick="userModal(${x.owner.id});return false">${esc(x.owner.email)}</a>` : "—"}</td><td>${txLink("BEP20", x.txid)}</td></tr>`).join("")}</table>` : ""}`;
+  };
+  $("#rgo").onclick = async () => { try{ await api("POST", "/api/admin/withdrawals/reconcile", {days: +$("#rdays").value}); recon(); }catch(e){ $("#rout").innerHTML = `<p class="err">${esc(e.message)}</p>`; } };
+  recon();
+}
+
+/* ---------- deposits & shop ---------- */
+const CHAIN_TX = {bsc: t => "https://bscscan.com/tx/" + t, polygon: t => "https://polygonscan.com/tx/" + t, sol: t => "https://solscan.io/tx/" + t};
+const depTx = d => d.chain === "binancepay" ? `<span class="mono">Binance ${esc(String(d.tx_ref).slice(0, 14))}</span>` : /^bnb:/.test(d.tx_ref) ? `<span class="muted">BNB balance on ${esc(String(d.address || "").slice(0, 10))}…</span>`
+  : CHAIN_TX[d.chain] ? `<a class="mono" target="_blank" rel="noopener" href="${esc(CHAIN_TX[d.chain](d.tx_ref))}">${esc(String(d.tx_ref).slice(0, 12))}…</a>` : esc(d.tx_ref);
+const depName = d => d.chain === "binancepay" ? "Binance Pay · " + d.asset : d.chain === "polygon" ? "USDT · Polygon" : d.chain === "sol" ? "SOL · Solana" : d.asset + " · BEP20";
+async function deposit(m){
+  const kind = SUB.deposit || "chain", rows = await api("GET", "/api/admin/deposits?kind=" + kind);
+  const tabs = [["chain","All deposits"],["unswept","Not swept yet"],["binance","Binance Pay requests"],["purchases","Coin purchases"]];
+  let body;
+  if(kind === "purchases") body = rows.length ? `<table><tr><th>When</th><th>Player</th><th>Pack</th><th>Paid</th><th>Coins</th></tr>${rows.map(r => `<tr><td>${when(r.created_at)}</td><td><a href="#" data-u="${r.user_id}">${esc(r.name)}</a><div class="muted">${esc(r.email)}</div></td><td>${esc(r.pack)}</td><td>$${fmt(r.usd)}</td><td>${fmt(r.coins)}</td></tr>`).join("")}</table>` : "";
+  else if(kind === "binance") body = rows.length ? `<table><tr><th>#</th><th>When</th><th>Player</th><th>Exact amount</th><th>Status</th><th>Binance tx</th></tr>${rows.map(r => `<tr><td>${r.id}</td><td>${when(r.created_at)}</td><td>${r.user_id ? `<a href="#" data-u="${r.user_id}">${esc(r.name || "#" + r.user_id)}</a>` : "—"}</td><td><b>${fmt(r.amount)}</b></td><td><span class="pill ${r.status === "paid" ? "g" : r.status === "pending" ? "a" : "r"}">${esc(r.status)}</span></td><td class="mono">${esc(r.tx_id || "")}</td></tr>`).join("")}</table>` : "";
+  else body = rows.length ? `<table><tr><th>#</th><th>When</th><th>Player</th><th>Method</th><th>Amount</th><th>Transaction</th><th>Moved to your wallet</th></tr>${rows.map(d => `<tr><td>${d.id}</td><td>${when(d.created_at)}</td>
+      <td>${d.user_id ? `<a href="#" data-u="${d.user_id}">${esc(d.name || "#" + d.user_id)}</a><div class="muted">${esc(d.email || "")}</div>` : "—"}</td>
+      <td>${esc(depName(d))}</td><td><b>$${fmt(d.usd)}</b><div class="muted">${fmt(d.amount_units)} ${esc(d.asset)}</div></td><td>${depTx(d)}</td>
+      <td>${d.chain === "binancepay" ? `<span class="pill g">in Binance</span>` : d.swept ? `<span class="pill g">yes</span>` : d.sweep_error ? `<span class="pill r" title="${esc(d.sweep_error)}">error</span><div class="muted">${esc(String(d.sweep_error).slice(0, 80))}</div>` : `<span class="pill a">waiting</span>`}</td></tr>`).join("")}</table>` : "";
+  m.innerHTML = `<div class="top"><h1>Deposits & shop</h1></div>
+    <p class="muted">Deposits are found on the blockchain and added to the player's wallet balance automatically. Players spend that balance on coin packs. Wallet money never turns into VP and is never paid out.</p>
+    <div class="tabs">${tabs.map(([k, n]) => `<button data-t="${k}" class="${k === kind ? "on" : ""}">${n}</button>`).join("")}</div>
+    <div class="panel">${body || `<div class="empty">Nothing here yet.</div>`}</div>`;
+  m.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { SUB.deposit = b.dataset.t; show(); });
+  m.querySelectorAll("[data-u]").forEach(a => a.onclick = e => { e.preventDefault(); userModal(+a.dataset.u); });
+}
+
+/* ---------- payment setup (the deposit engine) ---------- */
+const METHODS = [["USDT","USDT (BEP20)"],["USDC","USDC (BEP20)"],["BNB","BNB (BEP20)"],["SOL","SOL (Solana)"],["USDT_POL","USDT (Polygon)"],["BINANCEPAY","Binance Pay"]];
+async function engine(m){
+  m.innerHTML = `<div class="top"><h1>Payment setup</h1></div><div class="muted">Checking the deposit engine…</div>`;
+  const d = await api("GET", "/api/admin/deposit-engine"), st = d.status || {}, set = d.settings || {};
+  const avail = Object.fromEntries((st.methods || []).map(x => [x.id, x]));
+  m.innerHTML = `<div class="top"><h1>Payment setup</h1><button id="rf">Check again</button></div>
+    ${st.offline ? `<div class="panel err">The deposit engine is not answering: ${esc(st.error || "")}. It restarts by itself; check the server log if this stays.</div>` : ""}
+    <div class="panel"><h2>Engine check</h2>${(st.lines || []).map(l => `<div class="${/FAILED|NOT SET|not configured|not set|UNAVAILABLE|Disabled/i.test(l) ? "err" : ""}" style="margin:3px 0">${/FAILED|NOT SET|not configured|not set|UNAVAILABLE|Disabled/i.test(l) ? "⚠️" : "✅"} ${esc(l)}</div>`).join("") || `<div class="muted">No report.</div>`}
+      ${Object.keys(st.errors || {}).length ? `<h3>Last errors</h3>${Object.entries(st.errors).map(([k, v]) => `<div class="mono err">${esc(k)}: ${esc(v)}</div>`).join("")}` : ""}
+      ${st.gas_tank ? `<p class="muted">Gas tank (keep a little BNB here for moving deposits to your wallet): <span class="mono">${esc(st.gas_tank)}</span></p>` : ""}</div>
+    <div class="panel"><h2>Payment methods players see</h2><p class="muted">A method shows only when it is set up on the server and switched on here.</p>
+      <table><tr><th>Method</th><th>Set up on server</th><th>Shown to players</th></tr>${METHODS.map(([k, n]) => { const a = avail[k]; const off = set["dep_off:" + k] === "1";
+        return `<tr><td><b>${n}</b></td><td>${a && a.ready ? `<span class="pill g">yes</span>` : `<span class="pill a">no</span>`}</td><td><label style="display:flex;gap:8px;align-items:center;margin:0;color:var(--ink)"><input type="checkbox" data-m="${k}" ${off ? "" : "checked"} style="width:auto"> ${off ? "hidden" : "shown"}</label></td></tr>`; }).join("")}</table>
+      <div class="grid2"><div><label>Smallest deposit (USD)</label><input id="dmin" type="number" step="0.01" min="0.01" value="${esc(set.dep_min || "0.10")}"></div>
+        <label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:30px"><input type="checkbox" id="dsweep" ${set.dep_sweep === "0" ? "" : "checked"} style="width:auto"> Move deposits to my own wallets automatically</label></div>
+      <div class="err" id="eerr"></div><button class="pri" id="esave" style="margin-top:10px">Save</button></div>
+    <div class="panel"><h2>Server settings (environment)</h2><p class="muted">Set these on Render, not here. Use a <b>new</b> seed phrase for the game, never the Easy Shop one.</p>
+      <table><tr><th>Variable</th><th>What</th></tr>
+      ${[["HD_MASTER_MNEMONIC","12 or 24 word seed. Every player gets their own deposit address from it."],["BSC_RPC_URL","BNB Smart Chain RPC (NodeReal works)"],["SOL_RPC_URL","Solana RPC (Helius works)"],["POLYGON_RPC_URL","Polygon RPC with eth_getLogs"],["BSC_COLLECTION_WALLET / SOL_COLLECTION_WALLET / POLYGON_COLLECTION_WALLET","Your own wallets that receive the moved deposits"],["BINANCE_API_KEY / BINANCE_API_SECRET","Binance API key with Enable Reading only"],["BINANCE_PAY_ID","Your Binance Pay ID shown to players"],["DEPOSIT_CONFIRMATIONS","BSC confirmations before a deposit counts (default 20)"]].map(([k, v]) => `<tr><td class="mono">${k}</td><td>${v}</td></tr>`).join("")}</table></div>`;
+  $("#rf").onclick = () => show();
+  $("#esave").onclick = async () => {
+    const body = {dep_min: Number($("#dmin").value), dep_sweep: $("#dsweep").checked};
+    m.querySelectorAll("[data-m]").forEach(c => { body["off_" + c.dataset.m] = !c.checked; });
+    try{ await api("PUT", "/api/admin/deposit-engine", body); toast("Saved"); show(); }catch(e){ $("#eerr").textContent = e.message; }
+  };
+}
+
+/* ---------- players ---------- */
+async function users(m){
+  const f = SUB.users || {q: "", only: "", page: 0};
+  const rows = await api("GET", `/api/admin/users?q=${encodeURIComponent(f.q)}&only=${f.only}&page=${f.page}`);
+  m.innerHTML = `<div class="top"><h1>Players</h1></div>
+    <div class="panel"><div class="row"><div><label>Search email, name, id or referral code</label><input id="uq" value="${esc(f.q)}"></div>
+      <div style="flex:0 0 170px"><label>Show</label><select id="uo"><option value="">Everyone</option><option value="flagged" ${f.only === "flagged" ? "selected" : ""}>Flagged</option><option value="banned" ${f.only === "banned" ? "selected" : ""}>Banned</option></select></div>
+      <div style="flex:0 0 auto"><button class="pri" id="ugo">Search</button></div></div></div>
+    <div class="panel">${rows.length ? `<table><tr><th>#</th><th>Player</th><th>Level</th><th>Coins</th><th>VP</th><th>Last seen</th><th></th></tr>
+    ${rows.map(u => `<tr class="click" data-u="${u.id}"><td>${u.id}</td><td><b>${esc(u.name)}</b><div class="muted">${esc(u.email)}</div></td><td>${u.level || 1}</td><td>${fmt(u.coins)}</td><td>${fmt(u.vp)}</td>
+      <td>${ago(u.last_seen)}<div class="muted mono">${esc(u.last_ip || "")}</div></td>
+      <td>${u.banned ? `<span class="pill r">banned</span>` : ""} ${u.flags ? `<span class="pill a">${u.flags} flags</span>` : ""}</td></tr>`).join("")}</table>` : `<div class="empty">No players found.</div>`}
+    <div class="row" style="margin-top:12px;justify-content:space-between"><button id="pp" ${f.page ? "" : "disabled"} style="flex:0">Previous</button><span class="muted" style="flex:0;white-space:nowrap">Page ${f.page + 1}</span><button id="pn" ${rows.length < 50 ? "disabled" : ""} style="flex:0">Next</button></div></div>`;
+  const run = page => { SUB.users = {q: $("#uq").value.trim(), only: $("#uo").value, page}; show(); };
+  $("#ugo").onclick = () => run(0); $("#uq").onkeydown = e => { if(e.key === "Enter") run(0); };
+  $("#pp").onclick = () => run(Math.max(0, f.page - 1)); $("#pn").onclick = () => run(f.page + 1);
+  m.querySelectorAll("tr[data-u]").forEach(tr => tr.onclick = () => userModal(+tr.dataset.u));
+}
+async function userModal(id){
+  modal(`<div class="muted">Loading…</div>`, true);
+  const d = await api("GET", "/api/admin/users/" + id), u = d.user, f = d.farm;
+  const tbl = (rows, cols) => rows.length ? `<table><tr>${cols.map(c => `<th>${c[0]}</th>`).join("")}</tr>${rows.map(r => `<tr>${cols.map(c => `<td>${c[1](r)}</td>`).join("")}</tr>`).join("")}</table>` : `<div class="empty">None.</div>`;
+  modal(`<div class="top"><div><h1>${esc(u.name)} <span class="muted" style="font-weight:400">#${u.id}</span></h1><div class="muted">${esc(u.email)} · joined ${when(u.created_at)} · seen ${ago(u.last_seen)}</div></div><button onclick="closeModal()">Close</button></div>
+    <div class="cards">
+      <div class="card"><div class="k">Level</div><div class="v">${f ? f.level : 1}</div><div class="s">rev ${f ? f.rev : 0} · saved ${f ? ago(f.updated_at) : "never"}</div></div>
+      <div class="card"><div class="k">Coins / Gems</div><div class="v">${fmt(f && f.coins)}</div><div class="s">${fmt(f && f.gems)} gems${f && +f.pending_coins ? " · " + fmt(f.pending_coins) + " coins on the way" : ""}</div></div>
+      <div class="card"><div class="k">Wallet balance</div><div class="v">$${fmt(d.balance)}</div><div class="s">for coin packs</div></div>
+      <div class="card"><div class="k">Valley Points</div><div class="v">${fmt(u.vp)}</div><div class="s">${fmt(u.vp_today)} today · streak ${u.login_streak}</div></div>
+      <div class="card"><div class="k">Status</div><div class="v" style="font-size:18px">${u.banned ? `<span class="pill r">Banned</span>` : `<span class="pill g">Active</span>`}</div><div class="s">${u.flags} flags · ref ${esc(u.ref_code)}${u.referred_by ? " · invited by #" + u.referred_by : ""}</div></div>
+    </div>
+    ${u.ban_reason ? `<p class="err">Ban reason: ${esc(u.ban_reason)}</p>` : ""}
+    <p class="muted">Payout address: ${u.payout_address ? addrLink("BEP20", u.payout_address) + (u.payout_address_at ? " · changed " + when(u.payout_address_at) : "") : "none"}
+      ${u.payout_address ? ` · <a href="#" id="rsa">clear address</a>` : ""}</p>
+    <div class="row">
+      <button class="${u.banned ? "" : "bad"}" id="ub">${u.banned ? "Lift ban" : "Ban player"}</button>
+      <button id="uv">Add or remove VP</button><button id="ub2">Change wallet balance</button><button id="uc">Gift coins</button>${u.flags ? `<button id="uf">Clear flags</button>` : ""}
+    </div>
+    ${f && f.stats ? `<h3>Farm counters</h3><div class="muted">${Object.entries(f.stats).map(([k, v]) => esc(k) + " " + fmt(v)).join(" · ")}</div>` : ""}
+    <h3>Flags</h3>${tbl(d.flags, [["When", r => when(r.created_at)], ["Reason", r => esc(r.reason)], ["Detail", r => `<span class="mono">${esc(JSON.stringify(r.detail || {}))}</span>`]])}
+    <h3>VP history</h3>${tbl(d.ledger, [["When", r => when(r.created_at)], ["VP", r => (r.amount > 0 ? "+" : "") + fmt(r.amount)], ["Kind", r => esc(r.kind)], ["Note", r => esc(r.note || "")]])}
+    <h3>Withdrawals</h3>${tbl(d.withdrawals, [["#", r => r.id], ["Gets", r => fmt(r.net || r.usdt) + " USDT"], ["Address", r => addrLink("BEP20", r.address)], ["Status", r => `<span class="pill ${(WST[r.status] || ["a"])[0]}">${(WST[r.status] || [0, r.status])[1]}</span>`], ["Tx", r => txLink("BEP20", r.txid)]])}
+    <h3>Deposits</h3>${tbl(d.deposits, [["When", r => when(r.created_at)], ["Method", r => esc(depName(r))], ["USD", r => "$" + fmt(r.usd)], ["Tx", r => depTx(r)]])}
+    <h3>Coin purchases</h3>${tbl(d.purchases, [["When", r => when(r.created_at)], ["Pack", r => esc(r.pack)], ["Paid", r => "$" + fmt(r.usd)], ["Coins", r => fmt(r.coins)]])}
+    ${d.balanceLog.length ? `<h3>Balance changes by admin</h3>${tbl(d.balanceLog, [["When", r => when(r.created_at)], ["USD", r => (r.usd > 0 ? "+" : "") + fmt(r.usd)], ["Reason", r => esc(r.note || "")]])}` : ""}
+    <h3>Addresses used</h3>${tbl(d.ips, [["IP", r => `<span class="mono">${esc(r.ip)}</span>`], ["Last", r => ago(r.last_at)], ["Players on this IP", r => r.users > 1 ? `<span class="pill a">${r.users}</span>` : r.users]])}
+    <h3>Timeline</h3><div id="utl" class="muted">Loading…</div>
+    <h3>Other farms on this phone</h3><div id="ulinked" class="muted">Checking…</div>
+    <h3>Invited friends</h3>${tbl(d.referrals, [["#", r => r.id], ["Name", r => esc(r.name)], ["Reward paid", r => r.ref_paid ? "yes" : "not yet"], ["Joined", r => when(r.created_at)]])}`, true);
+  timeline(id);
+  api("GET", `/api/admin/users/${id}/linked`).then(l => { const el = $("#ulinked"); if(!el) return;
+    el.outerHTML = l.length ? `<table><tr><th>#</th><th>Farm</th><th>How</th><th>Level</th><th>VP</th><th></th></tr>${l.map(x => `<tr class="click" onclick="userModal(${x.id})"><td>${x.id}</td><td><b>${esc(x.name)}</b><div class="muted">${esc(x.email)}</div></td><td>${esc(x.how)}</td><td>${x.level}</td><td>${fmt(x.vp)}</td><td>${x.banned ? `<span class="pill r">banned</span>` : ""}</td></tr>`).join("")}</table>` : `<div class="empty">None found.</div>`; }).catch(() => {});
+  $("#ub").onclick = () => {
+    if(u.banned){ api("POST", `/api/admin/users/${id}/ban`, {banned: false}).then(() => { toast("Ban lifted"); userModal(id); }); return; }
+    modal(`<h2>Ban ${esc(u.name)}</h2><label>Reason the player will see</label><input id="br" placeholder="e.g. Cheating"><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="bw" checked style="width:auto"> Reject waiting withdrawals (VP is not given back)</label>
+      <div class="acts"><button onclick="userModal(${id})">Cancel</button><button class="bad" id="bok">Ban</button></div>`);
+    $("#bok").onclick = async () => { await api("POST", `/api/admin/users/${id}/ban`, {banned: true, reason: $("#br").value, rejectWithdrawals: $("#bw").checked}); toast("Banned"); badges(); userModal(id); };
+  };
+  $("#uv").onclick = () => {
+    modal(`<h2>Change VP for ${esc(u.name)}</h2><p class="muted">Use a minus sign to take VP away. Every change is logged with its reason.</p>
+      <div class="row"><div><label>VP</label><input id="va" type="number" placeholder="e.g. 200 or -500"></div><div><label>Reason</label><input id="vn" placeholder="e.g. Mela winner"></div></div><div class="err" id="verr"></div>
+      <div class="acts"><button onclick="userModal(${id})">Cancel</button><button class="pri" id="vok">Save</button></div>`);
+    $("#vok").onclick = async () => { try{ await api("POST", `/api/admin/users/${id}/vp`, {amount: +$("#va").value, note: $("#vn").value}); toast("Saved"); userModal(id); }catch(e){ $("#verr").textContent = e.message; } };
+  };
+  $("#ub2").onclick = () => {
+    modal(`<h2>Change wallet balance for ${esc(u.name)}</h2><p class="muted">In USD. Use a minus sign to take money away. Logged with the reason.</p>
+      <div class="row"><div><label>USD</label><input id="ba" type="number" step="0.01" placeholder="e.g. 5 or -2.50"></div><div><label>Reason</label><input id="bn" placeholder="e.g. Deposit to a wrong network, checked by hand"></div></div><div class="err" id="berr"></div>
+      <div class="acts"><button onclick="userModal(${id})">Cancel</button><button class="pri" id="bok2">Save</button></div>`);
+    $("#bok2").onclick = async () => { try{ await api("POST", `/api/admin/users/${id}/balance`, {usd: +$("#ba").value, note: $("#bn").value}); toast("Saved"); userModal(id); }catch(e){ $("#berr").textContent = e.message; } };
+  };
+  $("#uc").onclick = () => {
+    modal(`<h2>Gift coins to ${esc(u.name)}</h2><p class="muted">The coins reach the farm on its next save.</p>
+      <div class="row"><div><label>Coins</label><input id="ca" type="number" min="1"></div><div><label>Reason</label><input id="cn" placeholder="e.g. Sorry for the outage"></div></div><div class="err" id="cerr"></div>
+      <div class="acts"><button onclick="userModal(${id})">Cancel</button><button class="pri" id="cok">Gift</button></div>`);
+    $("#cok").onclick = async () => { try{ await api("POST", `/api/admin/users/${id}/coins`, {amount: +$("#ca").value, note: $("#cn").value}); toast("Coins on the way"); userModal(id); }catch(e){ $("#cerr").textContent = e.message; } };
+  };
+  if($("#rsa")) $("#rsa").onclick = async e => { e.preventDefault(); await api("POST", `/api/admin/users/${id}/withdraw-reset`, {what: "address"}); toast("Address cleared"); userModal(id); };
+  if($("#uf")) $("#uf").onclick = async () => { await api("POST", `/api/admin/users/${id}/clear-flags`); toast("Flags cleared"); badges(); userModal(id); };
+}
+
+/* ---------- cheat flags ---------- */
+async function flags(m){
+  const d = await api("GET", "/api/admin/flags");
+  const ulist = a => a.map(id => `<a href="#" data-u="${id}">#${id}</a>`).join(", ");
+  m.innerHTML = `<div class="top"><h1>Cheat flags</h1></div>
+    <p class="muted">A flag is a hint, not proof. A farm save that went past what is possible is cut back automatically and logged here.</p>
+    <div class="panel"><h2>Wallet addresses used by more than one player</h2>${d.sharedWallets.length ? `<table><tr><th>Address</th><th>Players</th></tr>${d.sharedWallets.map(w => `<tr><td class="mono">${esc(w.address)}</td><td>${ulist(w.users)}</td></tr>`).join("")}</table>` : `<div class="empty">None.</div>`}</div>
+    <div class="panel"><h2>Internet addresses shared by more than 2 players</h2>${d.sharedIps.length ? `<table><tr><th>IP</th><th>Players</th></tr>${d.sharedIps.map(w => `<tr><td class="mono">${esc(w.ip)}</td><td>${ulist(w.users)}</td></tr>`).join("")}</table>` : `<div class="empty">None.</div>`}
+      <p class="muted">Families and mobile networks share addresses too, so check before acting.</p></div>
+    <div class="panel"><h2>Latest flags</h2>${d.recent.length ? `<table><tr><th>When</th><th>Player</th><th>Reason</th><th>Detail</th></tr>${d.recent.map(r => `<tr><td>${when(r.created_at)}</td><td><a href="#" data-u="${r.user_id}">${esc(r.name)}</a><div class="muted">${esc(r.email)}</div></td><td><span class="pill a">${esc(r.reason)}</span></td><td class="mono">${esc(JSON.stringify(r.detail || {}))}</td></tr>`).join("")}</table>` : `<div class="empty">No flags yet.</div>`}</div>`;
+  m.querySelectorAll("[data-u]").forEach(a => a.onclick = e => { e.preventDefault(); userModal(+a.dataset.u); });
+}
+
+/* ---------- settings ---------- */
+const FIELDS = [
+  ["Valley Points", [
+    ["vp_per_1000_usdt", "USDT for 1000 VP", "number", "0.001"], ["vp_daily_cap", "Daily VP limit per player", "number"], ["vp_min_level", "VP starts at level", "number"],
+    ["vp_login", "VP for daily login", "number"], ["vp_login_day7", "VP on every 7th login day", "number"], ["vp_task", "VP per daily task", "number"],
+    ["vp_referral", "VP for a friend who reaches the level below", "number"], ["referral_level", "Friend's level for the reward", "number"], ["referral_month_max", "Referral rewards per month", "number"]]],
+  ["Withdrawals", [
+    ["withdrawals_open", "Withdrawals open", "bool"], ["min_withdraw_usdt", "Smallest withdrawal (USDT)", "number", "0.01"], ["max_withdraw_usdt", "Largest single withdrawal (USDT)", "number", "0.01"],
+    ["max_withdraw_month_usdt", "Most per player per month (USDT)", "number", "0.01"], ["withdraw_fee_pct", "Withdrawal fee (%)", "number", "0.1"],
+    ["withdraw_cooldown_hours", "Wait after a rejected withdrawal (hours)", "number"], ["address_change_hold_hours", "Extra wait after the payout address changes (hours, 0 = none)", "number"],
+    ["otp_required", "Email code (OTP) for withdrawals and address changes", "bool"], ["otp_minutes", "Email code works for (minutes)", "number"],
+    ["withdraw_min_level", "Withdraw from level", "number"], ["withdraw_min_age_days", "Account age needed (days)", "number"]]],
+  ["Wallet & shop", [
+    ["deposits_open", "Adding funds and the coin shop are open", "bool"]]],
+  ["Accounts", [
+    ["require_verified_email", "Email must be checked before VP, referral rewards and withdrawals", "bool"]]],
+  ["Security", [
+    ["accounts_per_device", "New farms allowed on one phone (0 = no limit)", "number"], ["linked_no_referral", "No referral VP when the friend's farm is on the inviter's phone", "bool"],
+    ["linked_no_vp", "A second farm on the same phone earns no VP", "bool"], ["api_rate_per_min", "Server calls per internet address per minute", "number"]]],
+  ["Teams & market", [
+    ["team_min_level", "Teams open at level", "number"], ["team_max", "Farmers per team", "number"],
+    ["market_min_level", "Market opens at level", "number"], ["market_tax_pct", "Market fee on each sale (%)", "number"], ["market_max_listings", "Stalls per player", "number"], ["market_hours", "A stall stays open (hours)", "number"]]],
+  ["Storms", [
+    ["storm_enabled", "Storms come by themselves", "bool"], ["storm_per_week", "Storms per week", "number", "0.5"], ["storm_minutes", "A storm lasts (minutes)", "number"], ["storm_damage_pct", "Growing crops a storm ruins (%)", "number"]]],
+  ["Season pass, friends, videos, notifications", [
+    ["pass_price_usd", "Premium season pass price (USD, from the wallet)", "number", "0.01"], ["pass_xp_login", "Pass XP for daily login", "number"], ["pass_xp_task", "Pass XP per daily task", "number"],
+    ["pass_xp_ad", "Pass XP per video", "number"], ["pass_xp_help", "Pass XP per friend helped", "number"],
+    ["friend_help_coins", "Coins the helped farm gets", "number"], ["friend_helper_coins", "Coins the helper gets", "number"], ["friend_helps_per_day", "Helps per player per day", "number"],
+    ["ads_enabled", "Rewarded videos on", "bool"], ["ads_client", "Google AdSense client (ca-pub-…)", "text"], ["ads_test", "Test videos only", "bool"],
+    ["ads_per_day", "Videos per player per day", "number"], ["ad_coins", "Coins per video", "number"], ["ad_gem_every", "A gem every … videos (0 = never)", "number"],
+    ["push_daily_hour_utc", "Daily reminder hour (UTC, 12 = 6 pm Dhaka)", "number"]]],
+  ["Game", [
+    ["season", "Season for everyone", "select", ["auto", "spring", "summer", "rainy", "autumn", "winter"]], ["rain", "Rain for everyone", "select", ["auto", "on", "off"]],
+    ["maintenance", "Maintenance mode (players see a notice)", "bool"]]]
+];
+async function settings(m){
+  const {settings: s} = await api("GET", "/api/admin/settings"); CACHE.set = s;
+  const inp = ([k, label, type, extra]) => type === "bool" ? `<label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:18px"><input type="checkbox" data-k="${k}" ${s[k] ? "checked" : ""} style="width:auto"> ${label}</label>`
+    : type === "select" ? `<div><label>${label}</label><select data-k="${k}">${extra.map(o => `<option ${s[k] === o ? "selected" : ""}>${o}</option>`).join("")}</select></div>`
+    : `<div><label>${label}</label><input data-k="${k}" type="${type}" ${extra ? `step="${extra}"` : ""} value="${esc(s[k])}"></div>`;
+  m.innerHTML = `<div class="top"><h1>Economy & game</h1><button class="pri" id="save">Save changes</button></div>
+    ${FIELDS.map(([g, fs]) => `<div class="panel"><h2>${g}</h2><div class="grid2">${fs.map(inp).join("")}</div>
+      ${g === "Wallet & shop" ? `<p class="muted">Payment methods and the deposit engine are on <a href="#engine" onclick="go('engine');return false">Payment setup</a>.</p>` : ""}
+      ${g === "Withdrawals" ? `<div id="mailbox" class="muted" style="margin-top:12px">Checking email…</div>` : ""}
+      ${g === "Valley Points" ? `<p class="muted">Now: 1000 VP = ${s.vp_per_1000_usdt} USDT, so a player at the daily limit earns about ${fmt(s.vp_daily_cap * s.vp_per_1000_usdt / 1000)} USDT a day.</p>` : ""}</div>`).join("")}
+    <div class="panel"><h2>Coin packs (price in USD from the wallet balance)</h2><p class="muted">Wallet money buys Coins only. It never turns into VP.</p>
+      <table id="packs"><tr><th>Id</th><th>Name</th><th>USDT</th><th>Coins</th><th></th></tr>
+      ${s.packs.map(p => packRow(p)).join("")}</table><button class="sm" id="addp" style="margin-top:8px">Add pack</button></div>
+    <div class="err" id="serr"></div>`;
+  api("GET", "/api/admin/email-status").then(st => { const b = $("#mailbox"); if(!b) return;
+    b.innerHTML = (st.ready ? `<span class="pill g">Email ready</span> via ${esc(st.via)} · from ${esc(st.from)}` : `<span class="pill r">Email not set up</span> Set RESEND_API_KEY, or SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS, and MAIL_FROM on the server. Players can't get codes until then.`)
+      + `<div class="row" style="margin-top:8px;align-items:flex-end"><div><label>Send a test email to</label><input id="tmail" type="email" placeholder="you@example.com"></div><button id="tgo" style="flex:0 0 auto">Send test</button></div>`;
+    $("#tgo").onclick = async () => { try{ await api("POST", "/api/admin/test-email", {to: $("#tmail").value}); toast("Test email sent"); }catch(e){ toast(e.message); } };
+  }).catch(() => {});
+  $("#addp").onclick = () => { $("#packs").insertAdjacentHTML("beforeend", packRow({id: "", name: "", usdt: "", coins: ""})); wirePacks(); };
+  wirePacks();
+  $("#save").onclick = async () => {
+    const out = {};
+    m.querySelectorAll("[data-k]").forEach(el => { const k = el.dataset.k; out[k] = el.type === "checkbox" ? el.checked : el.type === "number" ? Number(el.value) : el.value.trim(); });
+    out.packs = [...m.querySelectorAll("#packs tr[data-p]")].map(tr => ({id: tr.querySelector("[data-f=id]").value.trim(), name: tr.querySelector("[data-f=name]").value.trim(), usdt: Number(tr.querySelector("[data-f=usdt]").value), coins: Number(tr.querySelector("[data-f=coins]").value)}));
+    try{ const r = await api("PUT", "/api/admin/settings", {settings: out}); CACHE.set = r.settings; toast("Saved"); $("#serr").textContent = ""; show(); }
+    catch(e){ $("#serr").textContent = e.message; window.scrollTo(0, document.body.scrollHeight); }
+  };
+}
+const packRow = p => `<tr data-p><td><input data-f="id" value="${esc(p.id)}"></td><td><input data-f="name" value="${esc(p.name)}"></td><td><input data-f="usdt" type="number" step="0.01" value="${esc(p.usdt)}"></td><td><input data-f="coins" type="number" value="${esc(p.coins)}"></td><td><button class="sm" data-del>Remove</button></td></tr>`;
+function wirePacks(){ document.querySelectorAll("#packs [data-del]").forEach(b => b.onclick = () => b.closest("tr").remove()); }
+
+/* ---------- announcements ---------- */
+async function ann(m){
+  const rows = await api("GET", "/api/admin/announcements");
+  m.innerHTML = `<div class="top"><h1>Announcements</h1></div>
+    <div class="panel"><h2>New announcement</h2><p class="muted">The newest 3 shown ones appear when players open the game.</p>
+      <textarea id="atext" maxlength="300" placeholder="e.g. The Friday mela starts at 8 pm!"></textarea><div class="err" id="aerr"></div><button class="pri" id="ago">Publish</button></div>
+    <div class="panel">${rows.length ? `<table><tr><th>When</th><th>Text</th><th>Shown</th><th></th></tr>${rows.map(a => `<tr><td>${when(a.created_at)}</td><td>${esc(a.text)}</td><td>${a.active ? `<span class="pill g">yes</span>` : `<span class="pill a">hidden</span>`}</td><td><button class="sm" data-tg="${a.id}">${a.active ? "Hide" : "Show"}</button></td></tr>`).join("")}</table>` : `<div class="empty">No announcements yet.</div>`}</div>`;
+  if(ME.role === "owner") setTimeout(() => segPanel(m), 300);
+  api("GET", "/api/admin/push/stats").then(ps => {
+    m.insertAdjacentHTML("beforeend", `<div class="panel"><h2>Push notification to everyone</h2><p class="muted">${ps.players} players (${ps.subs} devices) turned notifications on.</p>
+      <div class="row"><div style="flex:0 0 220px"><label>Title</label><input id="pt" value="Sunny Valley"></div><div><label>Message</label><input id="pb" maxlength="160" placeholder="e.g. The mela starts in 1 hour! 🎪"></div><button class="pri" id="pgo2" style="flex:0 0 auto">Send</button></div></div>`);
+    $("#pgo2").onclick = async () => { try{ const r = await api("POST", "/api/admin/push/broadcast", {title: $("#pt").value, body: $("#pb").value}); toast("Sent to " + r.sent + " devices"); }catch(e){ toast(e.message); } };
+  }).catch(() => {});
+  $("#ago").onclick = async () => { try{ await api("POST", "/api/admin/announcements", {text: $("#atext").value}); toast("Published"); show(); }catch(e){ $("#aerr").textContent = e.message; } };
+  m.querySelectorAll("[data-tg]").forEach(b => b.onclick = async () => { await api("POST", `/api/admin/announcements/${b.dataset.tg}/toggle`); show(); });
+}
+
+/* ---------- log ---------- */
+async function logs(m){
+  const rows = await api("GET", "/api/admin/logs");
+  m.innerHTML = `<div class="top"><h1>Admin log</h1></div><div class="panel">${rows.length ? `<table><tr><th>When</th><th>Action</th><th>Target</th><th>Detail</th></tr>
+    ${rows.map(r => `<tr><td>${when(r.created_at)}</td><td><span class="pill b">${esc(r.action)}</span>${r.actor ? `<div class="muted">${esc(r.actor)}</div>` : ""}</td><td>${esc(r.target || "")}</td><td class="mono">${esc(JSON.stringify(r.detail || {}))}</td></tr>`).join("")}</table>` : `<div class="empty">Nothing logged yet.</div>`}</div>`;
+}
+
+const h = location.hash.slice(1); if(NAV.some(n => n[0] === h)) VIEW = h;
+render();
+setInterval(() => { if(TOKEN) badges(); }, 60000);
+</script>
+</body>
+</html>
