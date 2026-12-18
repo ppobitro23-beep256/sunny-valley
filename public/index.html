@@ -2121,6 +2121,16 @@ function softPath(w,d,x,z,y,key,alpha){
 function flat(w,d,c,x,z,y){ const m = new T3.Mesh(G.plane, mat(c)); m.rotation.x = -Math.PI/2; m.scale.set(w,d,1); m.position.set(x,y,z); m.receiveShadow = true; scene.add(m); return m; }
 function addPick(obj, fn){ obj.userData.pick = fn; pickRoots.push(obj); return obj; }
 function drop(obj){ if(!obj) return; if(obj.parent) obj.parent.remove(obj); pickRoots = pickRoots.filter(o => o !== obj); }
+function plotGeo(){                                   // raised, rounded field plots with a sunken soil bed
+  if(G.plotB) return;
+  const rr = (w, r) => { const s = new T3.Shape(), h = w/2;
+    s.moveTo(-h+r,-h); s.lineTo(h-r,-h); s.quadraticCurveTo(h,-h,h,-h+r); s.lineTo(h,h-r); s.quadraticCurveTo(h,h,h-r,h);
+    s.lineTo(-h+r,h); s.quadraticCurveTo(-h,h,-h,h-r); s.lineTo(-h,-h+r); s.quadraticCurveTo(-h,-h,-h+r,-h); return s; };
+  const ex = (w, r, d, b) => { const g = new T3.ExtrudeGeometry(rr(w, r), {depth:d, bevelEnabled:true, bevelThickness:b, bevelSize:b, bevelSegments:3, curveSegments:5});
+    g.rotateX(-Math.PI/2); g.translate(0, b, 0); g.computeVertexNormals(); return g; };
+  G.plotB = ex(.76, .12, .1, .05);                    // the bank: .86 wide, .2 high, so grass shows between plots
+  G.plotT = ex(.62, .09, .02, .025);                  // the soil bed inside the bank
+}
 
 /* sprites: emoji bubbles and text labels */
 const texCache = {};
@@ -3069,7 +3079,8 @@ function fisherTick(t, dt){
 ACT.fisher = () => { if(FISHER && talkOn()){ setLabel(FISHER.lbl, ["Hello! The fish are biting today.","My catch goes to the market.","Try the boat on the river!"][(Math.random()*3)|0]); FISHER.say = 3; } };
 
 /* villagers: they walk the road, meet in pairs and chat, and turn to wave when tapped */
-const VCFG = [{n:"Rina", shirt:"#3f9aa8", pants:"#6b4a8a", hair:"#2a1c14", model:"Rogue"}, {n:"Karim", shirt:"#e0a53a", pants:"#4a4f5c", hair:"#3a2a1c", model:"Mage"}, {n:"Babul", shirt:"#6aa84f", pants:"#6e5a42", hair:"#5a4a3a", model:"Knight"}];
+const VCFG = [{n:"Rina", shirt:"#3f9aa8", pants:"#6b4a8a", hair:"#2a1c14", model:"Rogue"}, {n:"Karim", shirt:"#e0a53a", pants:"#4a4f5c", hair:"#3a2a1c", model:"Mage"}, {n:"Babul", shirt:"#6aa84f", pants:"#6e5a42", hair:"#5a4a3a", model:"Knight"}, {n:"Support", shirt:"#2f7fd8", pants:"#24324f", hair:"#3a2a1c", model:"Barbarian", sup:true}];
+const supTg = () => String((SVA.cfg && SVA.cfg.support_tg) || "").replace(/^@/, "");
 const VCHAT = ["Hello!", "Nice weather today!", "How is your farm?", "Fresh milk today?", "Rain soon, I think", "Busy day!", "Love this river!", "The crops look great", "See you later!", "Any news?", "Fish were jumping!", "Market was good"];
 const VRAIN = ["Hi! What a rainy day!", "Hello! Stay dry, farmer!", "Hi! Good rain for the crops!"];
 const VHI = ["Hi, farmer!", "Hello! Lovely farm!", "Hey there!", "Welcome to the village!", "Good to see you!"];
@@ -3077,7 +3088,9 @@ let VIL = null, vChatT = 6;
 const FRIEND_AT = [2,5,9,14,20];
 const friendLvl = n => FRIEND_AT.filter(t => ((S.friends || {})[n] || 0) >= t).length;
 const talkOn = () => !(S.set && S.set.talk === "off");
-function vSay(v, text, force){ if(!talkOn() && !force) text = null; if(!text){ v.lbl.visible = false; return; } setLabel(v.lbl, text); v.lbl.visible = true; }
+function vSay(v, text, force){ if(!talkOn() && !force) text = null;
+  if(v.sup && !text) text = now() < (v.supT || 0) && supTg() ? "@"+supTg() : "Support";     // the Support villager always wears a name tag
+  if(!text){ v.lbl.visible = false; return; } setLabel(v.lbl, text); v.lbl.visible = true; }
 function umbrella(col){                 // a folding rain umbrella: eight fabric panels, ribs, a thin shaft and a hooked handle
   const u = new T3.Group(), cv2 = new T3.Group(); u.add(cv2); u.userData.can = cv2;
   const fab = new T3.MeshLambertMaterial({color:col, side:T3.DoubleSide}), dark = new T3.MeshLambertMaterial({color:0x2a2622});
@@ -3097,25 +3110,25 @@ function vSetup(v, g){
   const hm = !!g.userData.hum; scene.add(g);
   const lbl = label(g, hm ? 1.55 : .98, "Hi"); lbl.scale.set(hm ? 2.5 : 2.5/1.35, hm ? .52 : .52/1.35, 1); lbl.visible = false;
   const hit = new T3.Mesh(new T3.CylinderGeometry(hm ? .42 : .34, hm ? .42 : .34, 1.5, 8), new T3.MeshBasicMaterial({visible:false})); hit.position.y = .72; g.add(hit);
-  const i = v.i; addPick(g, () => ["vtalk", {i}]); v.g = g; v.u = g.userData; v.lbl = lbl; v.bub = bubble(g, hm ? 2.05 : 1.35);
+  const i = v.i; addPick(g, () => ["vtalk", {i}]); v.g = g; v.u = g.userData; v.lbl = lbl; v.bub = bubble(g, (hm ? 2.05 : 1.35) + (v.sup ? .5 : 0));
 }
 function villTick(t, dt){
   if(!VIL){
     VIL = VCFG.map((c,i) => { const g = farmerMesh(c.shirt, c.pants, c.hair, c.model); g.position.set(-18+i*11 + rnd(-2,2), 0, -3.5 + rnd(-.3,.3)); g.rotation.y = rnd(0,6);
-      const v = {g:null, u:null, i, name:c.n, lbl:null, st:"idle", wait:rnd(.5,4), partner:null, ct:0, cd:0, slot:0, gt:0, sayI:-1, mt:0, tx:g.position.x, tz:g.position.z}; vSetup(v, g); return v; });
+      const v = {g:null, u:null, i, name:c.n, sup:!!c.sup, lbl:null, st:"idle", wait:rnd(.5,4), partner:null, ct:0, cd:0, slot:0, gt:0, sayI:-1, mt:0, tx:g.position.x, tz:g.position.z}; vSetup(v, g); return v; });
   }
   if(!S.vreq && now() > (S.vreqNext || 0)){                // a villager asks for something
     const pool = unlockedItems().filter(id => CROPS[id] || PRODUCTS[id] || FRUITS[id]); if(pool.length){
       const id = pool[(Math.random()*pool.length)|0], qty = 1 + (Math.random()*3|0), it = ITEMS[id];
-      S.vreq = {v:(Math.random()*VIL.length)|0, id, qty, coins:Math.round(it.sell*qty*1.8) + 6, xp:Math.max(2, (it.xp || 3)*qty)}; save(); } }
-  VIL.forEach(v => { const rq = S.vreq && S.vreq.v === v.i; if(v.bub) setBubble(v.bub, rq ? ITEMS[S.vreq.id].em : null, true, t); });
+      const asks = VIL.filter(v => !v.sup); S.vreq = {v:asks[(Math.random()*asks.length)|0].i, id, qty, coins:Math.round(it.sell*qty*1.8) + 6, xp:Math.max(2, (it.xp || 3)*qty)}; save(); } }
+  VIL.forEach(v => { const rq = S.vreq && S.vreq.v === v.i; if(v.bub) setBubble(v.bub, rq ? ITEMS[S.vreq.id].em : v.sup ? "💬" : null, !v.sup, t); });
   if(PUD && rainK < .2 && wetK > .05) VIL.forEach(v => {                 // after the rain, villagers mop up the puddles on the road
-    if(v.st !== "idle" && v.st !== "walk") return; const free = PUD.filter(p => p.userData.road && !p.userData.gone && !VIL.some(o => o.pud === p));
+    if(v.sup || (v.st !== "idle" && v.st !== "walk")) return; const free = PUD.filter(p => p.userData.road && !p.userData.gone && !VIL.some(o => o.pud === p));
     if(!free.length) return; let best = null, bd = 1e9; free.forEach(p => { const d = Math.hypot(p.position.x - v.g.position.x, p.position.z - v.g.position.z); if(d < bd){ bd = d; best = p; } });
     if(best && bd < 26){ v.st = "clean"; v.pud = best; v.ct = 0; v.tx = best.position.x + .5; v.tz = best.position.z + .35; } });
   vChatT -= dt;
   if(vChatT <= 0){ vChatT = rnd(9,16);
-    const free = VIL.filter(v => v.st === "idle" || v.st === "walk");
+    const free = VIL.filter(v => !v.sup && (v.st === "idle" || v.st === "walk"));
     if(free.length >= 2 && rainK < .5){ const a = free[(Math.random()*free.length)|0], rest = free.filter(v => v !== a), b = rest[(Math.random()*rest.length)|0];
       const mx = Math.max(-22, Math.min(22, (a.g.position.x + b.g.position.x)/2)), left = a.g.position.x < b.g.position.x;
       a.partner = b; b.partner = a; a.tx = mx + (left ? -.5 : .5); b.tx = mx + (left ? .5 : -.5); a.tz = b.tz = -3.5; a.st = b.st = "meet"; a.mt = b.mt = 25; } }
@@ -3153,6 +3166,10 @@ function villTick(t, dt){
     p.y = moving ? Math.abs(Math.sin(t/190 + v.i))*.02 : 0; });
 }
 ACT.vtalk = d => { const v = VIL && VIL[d.i]; if(!v) return; v.partner = null; v.st = "greet"; v.gt = 3.2;
+  if(v.sup){ const u = supTg();                        // 1st tap: show the Telegram username, 2nd tap: open the chat
+    if(!u){ toast("Support chat is not set up yet. Use Help & support in the Wallet."); return; }
+    if(now() < (v.supT || 0)){ v.supT = 0; vSay(v, null); const w = window.open("https://t.me/"+encodeURIComponent(u), "_blank", "noopener"); if(!w) location.href = "https://t.me/"+encodeURIComponent(u); return; }
+    v.supT = now() + 8000; v.gt = 8; vSay(v, null); toast("Our support team is on Telegram. Tap again to open the chat."); return; }
   const rq = S.vreq; if(rq && rq.v === v.i){ const it = ITEMS[rq.id];
     if(have(rq.id) >= rq.qty){ S.inv[rq.id] -= rq.qty; S.coins += rq.coins; addXp(rq.xp); bump("orders"); S.vreq = null;
       const was = friendLvl(v.name); S.friends[v.name] = (S.friends[v.name] || 0) + 1; const lv = friendLvl(v.name);
@@ -3669,19 +3686,21 @@ function sync(t, dt){
   if(S !== lastS) resetWorld();
   // plots
   while(dyn.plots.length < S.plots.length){
-    const k = dyn.plots.length, [x,z] = plotTile(k), g = new T3.Group(); g.position.set(x,0,z); scene.add(g);
-    const border = M("box","#6b4222",[.96,.12,.96],[0,.06,0],g), soil = M("box","#96623a",[.84,.17,.84],[0,.085,0],g);
-    border.receiveShadow = soil.receiveShadow = true;
-    addPick(g, () => ["plot",{i:k}]); dyn.plots.push({g, border, soil, crop:null, key:""});
+    const k = dyn.plots.length, [x,z] = plotTile(k), g = new T3.Group(); g.position.set(x,0,z); scene.add(g); plotGeo();
+    const border = new T3.Mesh(G.plotB, matT("#c27a52","soil")), soil = new T3.Mesh(G.plotT, matT("#e8a080","soil")); soil.position.y = .15;
+    border.castShadow = true; border.receiveShadow = soil.receiveShadow = true; g.add(border, soil);
+    const furrows = [-.2, 0, .2].map(fz => { const f = new T3.Mesh(G.box, soil.material); f.scale.set(.6, .05, .1); f.position.set(0, .2, fz); f.receiveShadow = true; g.add(f); return f; });
+    addPick(g, () => ["plot",{i:k}]); dyn.plots.push({g, border, soil, furrows, crop:null, key:""});
   }
   dyn.plots.forEach((o,k) => {
     const p = S.plots[k], s = plotState(p), key = p ? p.crop+s.st+(p.w ? "w" : "") : "empty";
     if(key !== o.key){
       o.key = key; if(o.crop) o.g.remove(o.crop); o.crop = null;
-      if(p){ o.crop = cropMesh(p.crop, s.st); o.g.add(o.crop); }
-      o.soil.material = matT(p && p.crop === "paddy" ? "#8fb8b0" : p && p.w ? "#a08878" : "#ffffff", "soil");
+      if(p){ o.crop = cropMesh(p.crop, s.st); o.crop.position.y = .06; o.g.add(o.crop); }
+      o.soil.material = matT(p && p.crop === "paddy" ? "#8fb8b0" : p && p.w ? "#b07a68" : "#e8a080", "soil");
+      o.furrows.forEach(f => { f.material = o.soil.material; f.visible = !(p && p.crop === "paddy"); });
     }
-    o.border.material = s.st === "ready" ? G.glow : mat("#6b4222");
+    o.border.material = s.st === "ready" ? G.glow : matT("#c27a52","soil");
     if(o.crop){ const sc = s.st === "s0" ? .7 + s.prog*1.4 : s.st === "s1" ? .75 + (s.prog-.5)*.6 : 1;
       o.crop.children.forEach((c,n) => { const v = .9 + ((n*37 + k*13) % 10)/50;
         c.scale.set(sc*v, sc*v*(s.st === "ready" ? 1 + Math.sin(t/300 + n + k)*.06 : 1), sc*v);

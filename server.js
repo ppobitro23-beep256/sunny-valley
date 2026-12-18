@@ -244,7 +244,8 @@ const DEFAULT_SETTINGS = {
   ],
   season: "auto",               // "auto" or spring/summer/rainy/autumn/winter, for every player
   rain: "auto",                 // "auto", "on" or "off", for every player
-  maintenance: false
+  maintenance: false,
+  support_tg: ""                // Telegram username the Support villager shows (no @)
 };
 let SET = { ...DEFAULT_SETTINGS };
 async function loadSettings() {
@@ -698,7 +699,7 @@ app.post("/api/auth/password", auth, limit(5, 600), wrap(async (req, res) => {
 const CONFIG_HOOKS = [];
 app.get("/api/config", wrap(async (req, res) => {
   const ann = (await q("SELECT id, text, created_at FROM announcements WHERE active ORDER BY id DESC LIMIT 3")).rows;
-  const out = { season: SET.season, rain: SET.rain, maintenance: SET.maintenance, announcements: ann, human: process.env.TURNSTILE_SITE_KEY || null };
+  const out = { season: SET.season, rain: SET.rain, maintenance: SET.maintenance, support_tg: SET.support_tg || "", announcements: ann, human: process.env.TURNSTILE_SITE_KEY || null };
   for(const fn of CONFIG_HOOKS) { try { Object.assign(out, await fn(req)); } catch(e) { console.error("config hook:", e.message); } }
   res.json(out);
 }));
@@ -1496,6 +1497,10 @@ app.put("/api/admin/settings", admin, wrap(async (req, res) => {
     }
     if(k === "season" && !["auto", "spring", "summer", "rainy", "autumn", "winter"].includes(val)) return res.status(400).json({ error: "Unknown season." });
     if(k === "rain" && !["auto", "on", "off"].includes(val)) return res.status(400).json({ error: "Rain is auto, on or off." });
+    if(k === "support_tg") {          // accept "@name", "t.me/name" or "https://t.me/name"
+      val = val.trim().replace(/^(https?:\/\/)?(www\.)?(t\.me|telegram\.me)\//i, "").replace(/^@/, "").split(/[/?#\s]/)[0];
+      if(val && !/^[A-Za-z0-9_]{4,32}$/.test(val)) return res.status(400).json({ error: "Support Telegram: use a username like @SunnyValleySupport." });
+    }
     if(JSON.stringify(SET[k]) !== JSON.stringify(val)) changed[k] = { from: SET[k], to: val };
     toWrite.push([k, val]);
   }

@@ -912,7 +912,7 @@ const FIELDS = [
     ["push_daily_hour_utc", "Daily reminder hour (UTC, 12 = 6 pm Dhaka)", "number"]]],
   ["Game", [
     ["season", "Season for everyone", "select", ["auto", "spring", "summer", "rainy", "autumn", "winter"]], ["rain", "Rain for everyone", "select", ["auto", "on", "off"]],
-    ["maintenance", "Maintenance mode (players see a notice)", "bool"]]]
+    ["maintenance", "Maintenance mode (players see a notice)", "bool"], ["support_tg", "Support Telegram username (the Support villager shows it, e.g. @SunnyValleySupport)", "text"]]]
 ];
 async function settings(m){
   const {settings: s} = await api("GET", "/api/admin/settings"); CACHE.set = s;
